@@ -2,7 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import captionsRouter from './routes/captions.js';
 import imagesRouter from './routes/images.js';
-import { isGeminiConfigured } from './lib/geminiClient.js';
+import { initializeGemini, isGeminiConfigured } from './lib/geminiClient.js';
 import { logger } from './middleware/logger.js';
 import { errorHandler } from './middleware/error.js';
 
@@ -13,6 +13,8 @@ import { errorHandler } from './middleware/error.js';
  */
 const app = express();
 const port = process.env.PORT || 4000;
+
+initializeGemini(process.env.GEMINI_API_KEY);
 
 app.use(
   cors({

@@ -8,15 +8,13 @@ let ai: GoogleGenAI | null = null;
  */
 export function initializeGemini(apiKey: string | undefined): void {
   if (!apiKey) {
-    console.warn('[Gemini] GEMINI_API_KEY is not set. Caption endpoints will fail.');
     ai = null;
   } else {
     ai = new GoogleGenAI({ apiKey });
   }
 }
 
-// Initial initialization with environment variable
-initializeGemini(process.env.GEMINI_API_KEY);
+export const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
 
 /**
  * Checks whether the Gemini API client is initialized.
@@ -49,7 +47,7 @@ async function generateCaptions(contents: {
   }
 
   const response = await ai.models.generateContent({
-    model: 'gemini-2.0-flash',
+    model: GEMINI_MODEL,
     contents,
     config: {
       responseMimeType: 'application/json',

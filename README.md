@@ -22,7 +22,7 @@ This web application generates memes by combining images with AI-generated capti
 
 ### 🧠 AI Captions
 
-- Generate contextual captions per request using Google's `gemini-2.0-flash` model via `@google/genai`.
+- Generate contextual captions per request using Google's `gemini-2.5-flash` model by default via `@google/genai`.
 - Analyzes base64 image data or template titles for contextual caption positioning.
 - 10 selectable tone presets: Humorous, Sarcastic, Wholesome, Absurd, Dark, Professional, Poetic, Dramatic, Inspirational, Snarky.
 - Custom context prompt support with fallback mechanics for rate limits and structural errors.
@@ -51,7 +51,7 @@ This web application generates memes by combining images with AI-generated capti
 ## 🛠️ Tech Stack
 
 - **Frontend:** Angular 21 (Zoneless Signals architecture)
-- **AI Integration:** Google Gemini API (`gemini-2.0-flash`) via `@google/genai`
+- **AI Integration:** Google Gemini API (`GEMINI_MODEL`, default `gemini-2.5-flash`) via `@google/genai`
 - **Styling:** Tailwind CSS 3.4
 - **Language:** TypeScript 5.9+
 - **Backend:** Express.js / Node.js 18.13+ (using `tsx` native ESM execution)
@@ -89,6 +89,7 @@ cd server && npm install && cd ..
 
 ```env
 GEMINI_API_KEY=your_gemini_api_key
+GEMINI_MODEL=gemini-2.5-flash
 ALLOWED_ORIGIN=http://localhost:4200
 ALLOWED_HOSTS=custom.domain.com,another.domain.com
 NODE_ENV=development
