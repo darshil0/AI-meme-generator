@@ -1,5 +1,4 @@
 import { Router } from 'express';
-import fetch from 'node-fetch';
 
 const router = Router();
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
@@ -68,13 +67,13 @@ router.get('/template-image', async (req, res) => {
 
     const contentType = upstream.headers.get('content-type')?.split(';', 1)[0].trim().toLowerCase();
     if (!contentType || !ALLOWED_IMAGE_TYPES.has(contentType)) {
-      upstream.body?.destroy();
+      await upstream.body?.cancel();
       return res.status(415).send('URL did not resolve to a supported raster image');
     }
 
     const contentLength = Number(upstream.headers.get('content-length'));
     if (Number.isFinite(contentLength) && contentLength > MAX_IMAGE_BYTES) {
-      upstream.body?.destroy();
+      await upstream.body?.cancel();
       return res.status(413).send('Image exceeds the maximum allowed size');
     }
 
@@ -84,11 +83,14 @@ router.get('/template-image', async (req, res) => {
 
     const chunks: Buffer[] = [];
     let totalBytes = 0;
-    for await (const chunk of upstream.body) {
-      const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+    const reader = upstream.body.getReader();
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const buffer = Buffer.from(value);
       totalBytes += buffer.length;
       if (totalBytes > MAX_IMAGE_BYTES) {
-        upstream.body.destroy();
+        await reader.cancel();
         return res.status(413).send('Image exceeds the maximum allowed size');
       }
       chunks.push(buffer);
