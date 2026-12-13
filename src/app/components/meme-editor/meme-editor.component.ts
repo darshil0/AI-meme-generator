@@ -31,7 +31,14 @@ import { ExportService } from '../../services/export.service';
 @Component({
   selector: 'app-meme-editor',
   standalone: true,
-  imports: [CommonModule, FormsModule, TemplateGridComponent, AiCaptionsComponent, LayerControlsComponent, FilterControlsComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    TemplateGridComponent,
+    AiCaptionsComponent,
+    LayerControlsComponent,
+    FilterControlsComponent,
+  ],
   templateUrl: './meme-editor.component.html',
   styleUrls: ['./meme-editor.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -66,9 +73,25 @@ export class MemeEditorComponent {
   selectedLayerIndex = signal<number | null>(null);
   private nextLayerId = signal(1);
   imageFilter = signal<ImageFilter>(ImageFilter.NONE);
-  filters: ImageFilter[] = [ImageFilter.NONE, ImageFilter.GRAYSCALE, ImageFilter.SEPIA, ImageFilter.INVERT, ImageFilter.BLUR, ImageFilter.BRIGHTNESS, ImageFilter.CONTRAST];
+  filters: ImageFilter[] = [
+    ImageFilter.NONE,
+    ImageFilter.GRAYSCALE,
+    ImageFilter.SEPIA,
+    ImageFilter.INVERT,
+    ImageFilter.BLUR,
+    ImageFilter.BRIGHTNESS,
+    ImageFilter.CONTRAST,
+  ];
   selectedTone = signal<CaptionTone>(CaptionTone.HUMOROUS);
-  tones: CaptionTone[] = [CaptionTone.HUMOROUS, CaptionTone.SARCASTIC, CaptionTone.WHOLESOME, CaptionTone.ABSURD, CaptionTone.DARK, CaptionTone.PROFESSIONAL, CaptionTone.POETIC];
+  tones: CaptionTone[] = [
+    CaptionTone.HUMOROUS,
+    CaptionTone.SARCASTIC,
+    CaptionTone.WHOLESOME,
+    CaptionTone.ABSURD,
+    CaptionTone.DARK,
+    CaptionTone.PROFESSIONAL,
+    CaptionTone.POETIC,
+  ];
   userContext = signal('');
   customTemplates = signal<MemeTemplate[]>([]);
   showSaveTemplateInput = signal(false);
@@ -88,20 +111,33 @@ export class MemeEditorComponent {
   selectedLayer = computed(() => {
     const index = this.selectedLayerIndex();
     const currentLayers = this.layers();
-    return index !== null && index >= 0 && index < currentLayers.length ? currentLayers[index] : null;
+    return index !== null && index >= 0 && index < currentLayers.length
+      ? currentLayers[index]
+      : null;
   });
-  computedImageFilter = computed(() => IMAGE_FILTER_CSS_MAP[this.imageFilter()] || IMAGE_FILTER_CSS_MAP[ImageFilter.NONE]);
+  computedImageFilter = computed(
+    () => IMAGE_FILTER_CSS_MAP[this.imageFilter()] || IMAGE_FILTER_CSS_MAP[ImageFilter.NONE],
+  );
 
   defaultTemplates: MemeTemplate[] = [
     { name: 'Surprised Pikachu', url: '/api/template-image?url=https://i.imgur.com/2N2gM4i.jpg' },
     { name: 'Doge', url: '/api/template-image?url=https://i.imgur.com/Vb69B6Y.jpg' },
-    { name: 'Distracted Boyfriend', url: '/api/template-image?url=https://i.imgur.com/vH12S57.jpg' },
-    { name: 'Woman Yelling at Cat', url: '/api/template-image?url=https://i.imgur.com/hPqvA8x.jpg' },
+    {
+      name: 'Distracted Boyfriend',
+      url: '/api/template-image?url=https://i.imgur.com/vH12S57.jpg',
+    },
+    {
+      name: 'Woman Yelling at Cat',
+      url: '/api/template-image?url=https://i.imgur.com/hPqvA8x.jpg',
+    },
     { name: 'Is This a Pigeon?', url: '/api/template-image?url=https://i.imgur.com/sSwhLMB.jpg' },
     { name: 'Two Buttons', url: '/api/template-image?url=https://i.imgur.com/3sU6n2p.jpg' },
     { name: '"This is Fine" Dog', url: '/api/template-image?url=https://i.imgur.com/c4jt321.png' },
     { name: 'Drake Hotline Bling', url: '/api/template-image?url=https://i.imgur.com/GfO5UsK.jpg' },
-    { name: 'Hide the Pain Harold', url: '/api/template-image?url=https://i.imgur.com/p5A2Yv0.jpg' },
+    {
+      name: 'Hide the Pain Harold',
+      url: '/api/template-image?url=https://i.imgur.com/p5A2Yv0.jpg',
+    },
     { name: '"Change My Mind"', url: '/api/template-image?url=https://i.imgur.com/s15dBTA.jpg' },
     { name: 'Expanding Brain', url: '/api/template-image?url=https://i.imgur.com/2JsV43k.jpg' },
     { name: 'Mocking SpongeBob', url: '/api/template-image?url=https://i.imgur.com/8z8vX9p.jpg' },
@@ -110,7 +146,9 @@ export class MemeEditorComponent {
 
   constructor() {
     this.isApiKeyConfigured.set(true);
-    this.geminiService.checkConfiguration().then((configured) => this.isApiKeyConfigured.set(configured));
+    this.geminiService
+      .checkConfiguration()
+      .then((configured) => this.isApiKeyConfigured.set(configured));
     void this.initializeStorage();
   }
 
@@ -125,7 +163,11 @@ export class MemeEditorComponent {
   }
 
   private async initializeStorage(): Promise<void> {
-    await this.storageService.migrateFromLocalStorage(['customMemeTemplates', 'savedMemeState', 'darkMode']);
+    await this.storageService.migrateFromLocalStorage([
+      'customMemeTemplates',
+      'savedMemeState',
+      'darkMode',
+    ]);
     const darkMode = await this.storageService.getItem<boolean>('darkMode');
     if (darkMode !== null) this.isDarkMode.set(darkMode);
     this.updateDarkMode();
@@ -139,11 +181,17 @@ export class MemeEditorComponent {
   }
 
   private async checkForSavedState(): Promise<void> {
-    this.savedStateExists.set(!!(await this.storageService.getItem<SavedMemeState>('savedMemeState')));
+    this.savedStateExists.set(
+      !!(await this.storageService.getItem<SavedMemeState>('savedMemeState')),
+    );
   }
 
-  getLayerTextShadow(layer: TextLayer): string { return CanvasUtils.getLayerTextShadow(layer); }
-  getLayerTextFilter(layer: TextLayer): string { return CanvasUtils.getLayerTextFilter(layer); }
+  getLayerTextShadow(layer: TextLayer): string {
+    return CanvasUtils.getLayerTextShadow(layer);
+  }
+  getLayerTextFilter(layer: TextLayer): string {
+    return CanvasUtils.getLayerTextFilter(layer);
+  }
 
   private getImageDimensions(): { width: number; height: number } | null {
     const img = this.imagePreview?.nativeElement;
@@ -154,7 +202,13 @@ export class MemeEditorComponent {
     this.nextLayerId.set(1);
     const fontSize = Math.max(Math.round(imageWidth / 18), 36);
     const createLayer = (text: string, top: number): TextLayer => ({
-      id: this.nextLayerId(), text, fontSize, fontColor: '#FFFFFF', outlineColor: '#000000', textBlur: 0.5, top,
+      id: this.nextLayerId(),
+      text,
+      fontSize,
+      fontColor: '#FFFFFF',
+      outlineColor: '#000000',
+      textBlur: 0.5,
+      top,
     });
     const topLayer = createLayer('TOP TEXT', 8);
     this.nextLayerId.update((id) => id + 1);
@@ -180,7 +234,9 @@ export class MemeEditorComponent {
   }
 
   /** Public template action; keeps private state-reset implementation out of template access. */
-  resetEditorState(): void { this._resetEditorState(); }
+  resetEditorState(): void {
+    this._resetEditorState();
+  }
 
   private _finalizeImageSelection(dataUrl: string, mimeType: string): void {
     const base64Data = dataUrl.split(',', 2)[1] ?? '';
@@ -200,12 +256,18 @@ export class MemeEditorComponent {
     const input = event.target as HTMLInputElement | null;
     const file = input?.files?.[0];
     if (!input || !file) return;
-    if (!MEME_CONSTANTS.SUPPORTED_MIME_TYPES.includes(file.type as (typeof MEME_CONSTANTS.SUPPORTED_MIME_TYPES)[number])) {
+    if (
+      !MEME_CONSTANTS.SUPPORTED_MIME_TYPES.includes(
+        file.type as (typeof MEME_CONSTANTS.SUPPORTED_MIME_TYPES)[number],
+      )
+    ) {
       this.error.set('Unsupported image type. Please use JPG, PNG, GIF, WebP, or BMP.');
       return;
     }
     if (file.size > MEME_CONSTANTS.MAX_FILE_SIZE) {
-      this.error.set(`File size must be less than ${MEME_CONSTANTS.MAX_FILE_SIZE / 1024 / 1024}MB.`);
+      this.error.set(
+        `File size must be less than ${MEME_CONSTANTS.MAX_FILE_SIZE / 1024 / 1024}MB.`,
+      );
       return;
     }
     this._resetEditorState();
@@ -213,13 +275,17 @@ export class MemeEditorComponent {
     input.value = '';
     const reader = new FileReader();
     reader.onprogress = (progress) => {
-      if (progress.lengthComputable && progress.total > 0) this.uploadProgress.set(Math.round((progress.loaded / progress.total) * 100));
+      if (progress.lengthComputable && progress.total > 0)
+        this.uploadProgress.set(Math.round((progress.loaded / progress.total) * 100));
     };
     reader.onload = () => {
       if (typeof reader.result === 'string') this._finalizeImageSelection(reader.result, file.type);
       else this.error.set('Failed to read file. Please try another image.');
     };
-    reader.onerror = () => { this.error.set('Failed to read file. Please try another image.'); this.uploadProgress.set(null); };
+    reader.onerror = () => {
+      this.error.set('Failed to read file. Please try another image.');
+      this.uploadProgress.set(null);
+    };
     reader.readAsDataURL(file);
   }
 
@@ -229,21 +295,35 @@ export class MemeEditorComponent {
     this.selectedTemplateName.set(template.name);
     if (template.isCustom) {
       const match = template.url.match(/^data:(.+?);base64,/);
-      if (match) { this._finalizeImageSelection(template.url, match[1]); return; }
+      if (match) {
+        this._finalizeImageSelection(template.url, match[1]);
+        return;
+      }
     }
     const cached = this.templateCache.get(template.url);
-    if (cached) { this._finalizeImageSelection(`data:${cached.mimeType};base64,${cached.data}`, cached.mimeType); return; }
+    if (cached) {
+      this._finalizeImageSelection(
+        `data:${cached.mimeType};base64,${cached.data}`,
+        cached.mimeType,
+      );
+      return;
+    }
     this.loadingTemplateUrl.set(template.url);
     this.loadingPreviewUrl.set(template.url);
     try {
       const imageData = await this.loadImageData(template.url);
       if (imageData) {
         this.templateCache.set(template.url, imageData);
-        this._finalizeImageSelection(`data:${imageData.mimeType};base64,${imageData.data}`, imageData.mimeType);
+        this._finalizeImageSelection(
+          `data:${imageData.mimeType};base64,${imageData.data}`,
+          imageData.mimeType,
+        );
       }
     } catch (error) {
       console.warn('Template load failed:', error);
-      this.error.set('Could not load template image (possibly blocked by CORS). You can still generate captions.');
+      this.error.set(
+        'Could not load template image (possibly blocked by CORS). You can still generate captions.',
+      );
       this.selectedImage.set({ url: template.url, data: '', mimeType: 'image/png' });
     } finally {
       this.loadingTemplateUrl.set(null);
@@ -258,7 +338,10 @@ export class MemeEditorComponent {
       img.onload = () => {
         const canvas = document.createElement('canvas');
         const ctx = canvas.getContext('2d');
-        if (!ctx) { reject(new Error('Canvas context unavailable')); return; }
+        if (!ctx) {
+          reject(new Error('Canvas context unavailable'));
+          return;
+        }
         canvas.width = img.naturalWidth;
         canvas.height = img.naturalHeight;
         ctx.drawImage(img, 0, 0);
@@ -266,22 +349,34 @@ export class MemeEditorComponent {
           const match = canvas.toDataURL('image/png').match(/^data:(.+?);base64,(.*)$/);
           if (match) resolve({ data: match[2], mimeType: match[1] });
           else reject(new Error('Invalid data URL format'));
-        } catch { reject(new Error('Failed to convert image to data URL')); }
+        } catch {
+          reject(new Error('Failed to convert image to data URL'));
+        }
       };
       img.onerror = () => reject(new Error('Image load failed'));
       img.src = url;
     });
   }
 
-  selectLayer(index: number): void { this.selectedLayerIndex.set(this.selectedLayerIndex() === index ? null : index); }
+  selectLayer(index: number): void {
+    this.selectedLayerIndex.set(this.selectedLayerIndex() === index ? null : index);
+  }
 
   addTextLayer(): void {
     const currentLayers = this.layers();
-    if (currentLayers.length >= MEME_CONSTANTS.MAX_LAYERS) { this.error.set(`You can only have up to ${MEME_CONSTANTS.MAX_LAYERS} text layers.`); return; }
+    if (currentLayers.length >= MEME_CONSTANTS.MAX_LAYERS) {
+      this.error.set(`You can only have up to ${MEME_CONSTANTS.MAX_LAYERS} text layers.`);
+      return;
+    }
     const dims = this.getImageDimensions();
     const layer: TextLayer = {
-      id: this.nextLayerId(), text: 'New Text Layer', fontSize: dims ? Math.max(Math.round(dims.width / 20), 36) : 48,
-      fontColor: '#FFFFFF', outlineColor: '#000000', textBlur: 0, top: 50,
+      id: this.nextLayerId(),
+      text: 'New Text Layer',
+      fontSize: dims ? Math.max(Math.round(dims.width / 20), 36) : 48,
+      fontColor: '#FFFFFF',
+      outlineColor: '#000000',
+      textBlur: 0,
+      top: 50,
     };
     this.layers.update((layers) => [...layers, layer]);
     this.nextLayerId.update((id) => id + 1);
@@ -310,7 +405,9 @@ export class MemeEditorComponent {
   updateSelectedLayerProperty<K extends keyof TextLayer>(property: K, value: TextLayer[K]): void {
     const index = this.selectedLayerIndex();
     if (index === null || index < 0 || index >= this.layers().length) return;
-    this.layers.update((layers) => layers.map((layer, i) => i === index ? { ...layer, [property]: value } : layer));
+    this.layers.update((layers) =>
+      layers.map((layer, i) => (i === index ? { ...layer, [property]: value } : layer)),
+    );
   }
 
   handleLayerUpdate(event: { property: string; value: string | number }): void {
@@ -318,7 +415,10 @@ export class MemeEditorComponent {
   }
 
   async generateCaptions(): Promise<void> {
-    if (!this.hasImage() && !this.selectedTemplateName()) { this.error.set('Please select an image or template first.'); return; }
+    if (!this.hasImage() && !this.selectedTemplateName()) {
+      this.error.set('Please select an image or template first.');
+      return;
+    }
     if (this.isLoading()) return;
     this.isLoading.set(true);
     this.error.set(null);
@@ -326,18 +426,29 @@ export class MemeEditorComponent {
     try {
       const image = this.selectedImage();
       const captions = image?.data
-        ? await this.geminiService.generateMemeCaptions(image.data, image.mimeType, this.selectedTone(), this.userContext())
-        : await this.geminiService.generateCaptionsFromText(this.selectedTemplateName()!, this.selectedTone(), this.userContext());
+        ? await this.geminiService.generateMemeCaptions(
+            image.data,
+            image.mimeType,
+            this.selectedTone(),
+            this.userContext(),
+          )
+        : await this.geminiService.generateCaptionsFromText(
+            this.selectedTemplateName()!,
+            this.selectedTone(),
+            this.userContext(),
+          );
       this.captions.set(captions.slice(0, 10));
     } catch (error) {
       this.error.set(
         error instanceof HttpErrorResponse
-          ? error.error?.message ?? 'Failed to generate captions.'
+          ? (error.error?.message ?? 'Failed to generate captions.')
           : error instanceof Error
             ? error.message
             : 'Failed to generate captions.',
       );
-    } finally { this.isLoading.set(false); }
+    } finally {
+      this.isLoading.set(false);
+    }
   }
 
   applyCaption(caption: string): void {
@@ -346,25 +457,47 @@ export class MemeEditorComponent {
       if (!layers.length) return layers;
       const updated = [...layers];
       updated[0] = { ...updated[0], text: parts[0]?.trim() || '' };
-      if (updated.length > 1 && parts[1]) updated[1] = { ...updated[1], text: parts.slice(1).join(' ').trim() };
+      if (updated.length > 1 && parts[1])
+        updated[1] = { ...updated[1], text: parts.slice(1).join(' ').trim() };
       return updated;
     });
   }
 
   async downloadMeme(): Promise<void> {
     const preview = this.imagePreview?.nativeElement;
-    if (!preview?.src) { this.error.set('Cannot generate meme. Please ensure an image is loaded.'); return; }
-    const canvas = await CanvasUtils.generateMemeCanvas(preview.src, this.layers(), this.imageFilter());
-    if (!canvas) { this.error.set('Failed to generate meme canvas.'); return; }
+    if (!preview?.src) {
+      this.error.set('Cannot generate meme. Please ensure an image is loaded.');
+      return;
+    }
+    const canvas = await CanvasUtils.generateMemeCanvas(
+      preview.src,
+      this.layers(),
+      this.imageFilter(),
+    );
+    if (!canvas) {
+      this.error.set('Failed to generate meme canvas.');
+      return;
+    }
     await this.exportService.downloadMeme(canvas, this.downloadQuality());
   }
 
   async copyMemeToClipboard(): Promise<void> {
     const preview = this.imagePreview?.nativeElement;
-    if (!preview?.src) { this.error.set('Cannot copy meme. Please ensure an image is loaded.'); return; }
-    const canvas = await CanvasUtils.generateMemeCanvas(preview.src, this.layers(), this.imageFilter());
-    if (!canvas) { this.error.set('Failed to generate meme canvas.'); return; }
-    if (!(await this.exportService.copyToClipboard(canvas))) this.error.set('Failed to copy. Try downloading instead.');
+    if (!preview?.src) {
+      this.error.set('Cannot copy meme. Please ensure an image is loaded.');
+      return;
+    }
+    const canvas = await CanvasUtils.generateMemeCanvas(
+      preview.src,
+      this.layers(),
+      this.imageFilter(),
+    );
+    if (!canvas) {
+      this.error.set('Failed to generate meme canvas.');
+      return;
+    }
+    if (!(await this.exportService.copyToClipboard(canvas)))
+      this.error.set('Failed to copy. Try downloading instead.');
   }
 
   async saveState(): Promise<void> {
@@ -374,16 +507,23 @@ export class MemeEditorComponent {
     const state: SavedMemeState = {
       version: 1,
       selectedImage: image && dimensions ? { ...image, dimensions } : null,
-      layers: this.layers(), imageFilter: this.imageFilter(), selectedTemplateName: this.selectedTemplateName(),
-      userContext: this.userContext(), selectedTone: this.selectedTone(), downloadQuality: this.downloadQuality(),
-      nextLayerId: this.nextLayerId(), timestamp: new Date().toISOString(),
+      layers: this.layers(),
+      imageFilter: this.imageFilter(),
+      selectedTemplateName: this.selectedTemplateName(),
+      userContext: this.userContext(),
+      selectedTone: this.selectedTone(),
+      downloadQuality: this.downloadQuality(),
+      nextLayerId: this.nextLayerId(),
+      timestamp: new Date().toISOString(),
     };
     try {
       await this.storageService.setItem('savedMemeState', state);
       this.savedStateExists.set(true);
       this.saveButtonText.set('💾 Saved!');
       setTimeout(() => this.saveButtonText.set('Save Work'), 2000);
-    } catch { this.error.set('Failed to save state. Storage might be full.'); }
+    } catch {
+      this.error.set('Failed to save state. Storage might be full.');
+    }
   }
 
   async loadState(): Promise<void> {
@@ -391,7 +531,15 @@ export class MemeEditorComponent {
       const state = await this.storageService.getItem<SavedMemeState>('savedMemeState');
       if (!state) throw new Error('No saved state found');
       this._resetEditorState(state.selectedTemplateName !== null);
-      this.selectedImage.set(state.selectedImage ? { url: state.selectedImage.url, data: state.selectedImage.data, mimeType: state.selectedImage.mimeType } : null);
+      this.selectedImage.set(
+        state.selectedImage
+          ? {
+              url: state.selectedImage.url,
+              data: state.selectedImage.data,
+              mimeType: state.selectedImage.mimeType,
+            }
+          : null,
+      );
       this.imageDimensions.set(state.selectedImage?.dimensions ?? null);
       const restoredLayers = state.layers ?? [];
       this.layers.set(restoredLayers);
@@ -414,18 +562,31 @@ export class MemeEditorComponent {
   async saveCustomTemplate(): Promise<void> {
     const name = this.newTemplateName().trim();
     const image = this.selectedImage();
-    if (!name || !image?.data) { this.error.set('Need both image and template name.'); return; }
+    if (!name || !image?.data) {
+      this.error.set('Need both image and template name.');
+      return;
+    }
     if (this.customTemplates().length >= this.maxCustomTemplates) {
-      this.error.set(`You can only save up to ${this.maxCustomTemplates} custom templates. Delete some before adding more.`);
+      this.error.set(
+        `You can only save up to ${this.maxCustomTemplates} custom templates. Delete some before adding more.`,
+      );
       return;
     }
     // Duplicate detection must not depend on the current search filter.
     const allTemplates = [...this.defaultTemplates, ...this.customTemplates()];
-    if (allTemplates.some((template) => template.name.trim().toLocaleLowerCase() === name.toLocaleLowerCase())) {
+    if (
+      allTemplates.some(
+        (template) => template.name.trim().toLocaleLowerCase() === name.toLocaleLowerCase(),
+      )
+    ) {
       this.error.set('Template name already exists.');
       return;
     }
-    const template: MemeTemplate = { name, url: `data:${image.mimeType};base64,${image.data}`, isCustom: true };
+    const template: MemeTemplate = {
+      name,
+      url: `data:${image.mimeType};base64,${image.data}`,
+      isCustom: true,
+    };
     const updated = [...this.customTemplates(), template];
     try {
       await this.storageService.setItem('customMemeTemplates', updated);
@@ -433,7 +594,9 @@ export class MemeEditorComponent {
       this.newTemplateName.set('');
       this.showSaveTemplateInput.set(false);
       this.error.set(null);
-    } catch { this.error.set('Failed to save template. Storage might be full.'); }
+    } catch {
+      this.error.set('Failed to save template. Storage might be full.');
+    }
   }
 
   async deleteCustomTemplate(template: MemeTemplate, event?: Event): Promise<void> {
@@ -457,6 +620,10 @@ export class MemeEditorComponent {
     if (selected && selected.url.startsWith('data:')) this._resetEditorState();
   }
 
-  applyFilter(filter: ImageFilter): void { this.imageFilter.set(filter); }
-  selectTone(tone: CaptionTone): void { this.selectedTone.set(tone); }
+  applyFilter(filter: ImageFilter): void {
+    this.imageFilter.set(filter);
+  }
+  selectTone(tone: CaptionTone): void {
+    this.selectedTone.set(tone);
+  }
 }

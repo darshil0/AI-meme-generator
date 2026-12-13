@@ -4,7 +4,13 @@ import { rateLimit } from 'express-rate-limit';
 const router = Router();
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 const UPSTREAM_TIMEOUT_MS = 10_000;
-const ALLOWED_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/bmp']);
+const ALLOWED_IMAGE_TYPES = new Set([
+  'image/jpeg',
+  'image/png',
+  'image/gif',
+  'image/webp',
+  'image/bmp',
+]);
 const imageProxyRateLimit = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 60,
@@ -57,7 +63,9 @@ router.get('/template-image', imageProxyRateLimit, async (req, res) => {
     (parsed.port && parsed.port !== '443') ||
     !getAllowedHosts().has(parsed.hostname.toLowerCase())
   ) {
-    return res.status(400).json({ success: false, message: 'Image URL host or protocol is not allowed.' });
+    return res
+      .status(400)
+      .json({ success: false, message: 'Image URL host or protocol is not allowed.' });
   }
 
   try {
@@ -68,22 +76,30 @@ router.get('/template-image', imageProxyRateLimit, async (req, res) => {
 
     // Do not follow redirects: the redirect target would bypass our host allowlist.
     if (upstream.status >= 300 && upstream.status < 400) {
-      return res.status(502).json({ success: false, message: 'Image redirects are not supported.' });
+      return res
+        .status(502)
+        .json({ success: false, message: 'Image redirects are not supported.' });
     }
     if (!upstream.ok) {
-      return res.status(502).json({ success: false, message: 'Failed to fetch image from upstream.' });
+      return res
+        .status(502)
+        .json({ success: false, message: 'Failed to fetch image from upstream.' });
     }
 
     const contentType = upstream.headers.get('content-type')?.split(';', 1)[0].trim().toLowerCase();
     if (!contentType || !ALLOWED_IMAGE_TYPES.has(contentType)) {
       await upstream.body?.cancel();
-      return res.status(415).json({ success: false, message: 'URL did not resolve to a supported raster image.' });
+      return res
+        .status(415)
+        .json({ success: false, message: 'URL did not resolve to a supported raster image.' });
     }
 
     const contentLength = Number(upstream.headers.get('content-length'));
     if (Number.isFinite(contentLength) && contentLength > MAX_IMAGE_BYTES) {
       await upstream.body?.cancel();
-      return res.status(413).json({ success: false, message: 'Image exceeds the maximum allowed size.' });
+      return res
+        .status(413)
+        .json({ success: false, message: 'Image exceeds the maximum allowed size.' });
     }
 
     if (!upstream.body) {
@@ -100,7 +116,9 @@ router.get('/template-image', imageProxyRateLimit, async (req, res) => {
       totalBytes += buffer.length;
       if (totalBytes > MAX_IMAGE_BYTES) {
         await reader.cancel();
-        return res.status(413).json({ success: false, message: 'Image exceeds the maximum allowed size.' });
+        return res
+          .status(413)
+          .json({ success: false, message: 'Image exceeds the maximum allowed size.' });
       }
       chunks.push(buffer);
     }
@@ -113,7 +131,9 @@ router.get('/template-image', imageProxyRateLimit, async (req, res) => {
   } catch (error) {
     console.error('Error in /template-image:', error);
     if (!res.headersSent) {
-      return res.status(502).json({ success: false, message: 'Unable to fetch image from upstream.' });
+      return res
+        .status(502)
+        .json({ success: false, message: 'Unable to fetch image from upstream.' });
     }
   }
 });

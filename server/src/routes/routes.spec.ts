@@ -28,7 +28,13 @@ describe('API routes', () => {
 
   beforeEach(async () => {
     vi.mocked(generateCaptionsFromImage).mockResolvedValue(['one', 'two', 'three', 'four', 'five']);
-    vi.mocked(generateCaptionsFromTemplateName).mockResolvedValue(['one', 'two', 'three', 'four', 'five']);
+    vi.mocked(generateCaptionsFromTemplateName).mockResolvedValue([
+      'one',
+      'two',
+      'three',
+      'four',
+      'five',
+    ]);
     const app = express();
     app.use(express.json({ limit: '11mb' }));
     app.use('/api', captionsRouter);
@@ -107,7 +113,9 @@ describe('API routes', () => {
   });
 
   it('does not expose upstream error messages on 5xx responses', async () => {
-    vi.mocked(generateCaptionsFromTemplateName).mockRejectedValue(new Error('private upstream detail'));
+    vi.mocked(generateCaptionsFromTemplateName).mockRejectedValue(
+      new Error('private upstream detail'),
+    );
     const response = await fetch(`${baseUrl}/api/generate-captions-from-text`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -128,9 +136,7 @@ describe('API routes', () => {
     'https://i.imgur.com:444/image.png',
     'https://unapproved.example/image.png',
   ])('rejects unsafe image proxy destinations: %s', async (url) => {
-    const response = await fetch(
-      `${baseUrl}/api/template-image?${new URLSearchParams({ url })}`,
-    );
+    const response = await fetch(`${baseUrl}/api/template-image?${new URLSearchParams({ url })}`);
 
     expect(response.status).toBe(400);
     expect(await response.json()).toMatchObject({

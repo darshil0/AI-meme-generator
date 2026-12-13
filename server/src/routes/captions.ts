@@ -11,7 +11,13 @@ const router = Router();
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 const MAX_CONTEXT_LENGTH = 500;
 const MAX_TEMPLATE_NAME_LENGTH = 100;
-const ALLOWED_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/bmp']);
+const ALLOWED_IMAGE_TYPES = new Set([
+  'image/jpeg',
+  'image/png',
+  'image/gif',
+  'image/webp',
+  'image/bmp',
+]);
 const VALID_TONES = new Set<string>(Object.values(CaptionTone));
 const geminiRateLimit = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -19,7 +25,9 @@ const geminiRateLimit = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   handler: (_req, res) =>
-    res.status(429).json({ success: false, message: 'Too many caption requests. Try again later.' }),
+    res
+      .status(429)
+      .json({ success: false, message: 'Too many caption requests. Try again later.' }),
 });
 router.use(geminiRateLimit);
 
@@ -50,17 +58,23 @@ function sendGenerationError(error: unknown, res: import('express').Response) {
     return res.status(error.statusCode).json({ success: false, message: error.message });
   }
   if (isQuotaError(error)) {
-    return res.status(429).json({ success: false, message: 'Caption generation quota exceeded. Try again later.' });
+    return res
+      .status(429)
+      .json({ success: false, message: 'Caption generation quota exceeded. Try again later.' });
   }
   console.error('[Captions Route] Generation failed:', error);
-  return res.status(502).json({ success: false, message: 'Caption generation is temporarily unavailable.' });
+  return res
+    .status(502)
+    .json({ success: false, message: 'Caption generation is temporarily unavailable.' });
 }
 
 /** POST /api/generate-captions-from-image */
 router.post('/generate-captions-from-image', async (req, res) => {
   const { imageBase64, mimeType, tone, context } = req.body ?? {};
   if (!isString(imageBase64) || !isString(mimeType)) {
-    return res.status(400).json({ success: false, message: 'imageBase64 and mimeType must be strings.' });
+    return res
+      .status(400)
+      .json({ success: false, message: 'imageBase64 and mimeType must be strings.' });
   }
   if (!ALLOWED_IMAGE_TYPES.has(mimeType)) {
     return res.status(400).json({ success: false, message: 'Unsupported image MIME type.' });
@@ -81,7 +95,9 @@ router.post('/generate-captions-from-image', async (req, res) => {
 
   const imageSize = Buffer.from(normalizedBase64, 'base64').length;
   if (imageSize > MAX_IMAGE_BYTES) {
-    return res.status(413).json({ success: false, message: 'Image exceeds the maximum allowed size.' });
+    return res
+      .status(413)
+      .json({ success: false, message: 'Image exceeds the maximum allowed size.' });
   }
 
   try {
@@ -107,7 +123,9 @@ router.post('/generate-captions-from-text', async (req, res) => {
     !templateName.trim() ||
     templateName.length > MAX_TEMPLATE_NAME_LENGTH
   ) {
-    return res.status(400).json({ success: false, message: 'A templateName of 1–100 characters is required.' });
+    return res
+      .status(400)
+      .json({ success: false, message: 'A templateName of 1–100 characters is required.' });
   }
   if (!isValidTone(tone) || !isValidContext(context)) {
     return res.status(400).json({ success: false, message: 'Invalid tone or context.' });

@@ -13,7 +13,11 @@ import { errorHandler } from './middleware/error.js';
  */
 const app = express();
 const port = process.env.PORT || 4000;
-const allowedOrigins = (process.env.ALLOWED_ORIGINS ?? process.env.ALLOWED_ORIGIN ?? 'http://localhost:4200')
+const allowedOrigins = (
+  process.env.ALLOWED_ORIGINS ??
+  process.env.ALLOWED_ORIGIN ??
+  'http://localhost:4200'
+)
   .split(',')
   .map((origin) => origin.trim())
   .filter(Boolean);

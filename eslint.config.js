@@ -40,6 +40,6 @@ export default [
     },
   },
   {
-    ignores: ['dist/', 'node_modules/', 'package-lock.json', 'tailwind.config.js'],
+    ignores: ['dist/', '**/dist/**', 'node_modules/', 'package-lock.json', 'tailwind.config.js'],
   },
 ];

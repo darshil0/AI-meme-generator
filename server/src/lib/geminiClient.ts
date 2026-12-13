@@ -76,7 +76,10 @@ async function generateCaptions(contents: {
     String(candidate?.finishReason ?? '').toUpperCase() === 'SAFETY' ||
     String(response.promptFeedback?.blockReason ?? '').toUpperCase() === 'SAFETY'
   ) {
-    throw new GeminiGenerationError('The image or prompt was blocked by Gemini safety filters.', 422);
+    throw new GeminiGenerationError(
+      'The image or prompt was blocked by Gemini safety filters.',
+      422,
+    );
   }
 
   const jsonString = candidate?.content?.parts?.[0]?.text;

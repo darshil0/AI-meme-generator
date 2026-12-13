@@ -36,7 +36,7 @@ describe('GeminiService', () => {
       post: vi.fn().mockReturnValue(
         of({
           success: false,
-          error: 'Backend error',
+          message: 'Backend error',
         }),
       ),
     } as unknown as HttpClient;

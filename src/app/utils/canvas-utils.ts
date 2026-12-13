@@ -54,7 +54,12 @@ export class CanvasUtils {
           ctx.lineWidth = Math.max(2, Math.round(layer.fontSize / 20));
           ctx.fillStyle = layer.fontColor;
 
-          const x = layer.textAlign === 'left' ? 0 : layer.textAlign === 'right' ? canvas.width : canvas.width / 2;
+          const x =
+            layer.textAlign === 'left'
+              ? 0
+              : layer.textAlign === 'right'
+                ? canvas.width
+                : canvas.width / 2;
           const y = (layer.top / 100) * canvas.height;
           const rotation = ((layer.rotation ?? 0) * Math.PI) / 180;
           ctx.translate(x, y);
