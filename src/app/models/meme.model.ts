@@ -50,7 +50,7 @@ export interface TextLayer {
   /** Optional text alignment specification */
   textAlign?: 'left' | 'center' | 'right';
   /** Optional maximum width constraint in pixels */
-  maxWidth?: number;
+  maxWidth?: number | null;
   /** Optional layer rotation angle in degrees */
   rotation?: number;
 }

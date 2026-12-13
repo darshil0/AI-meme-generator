@@ -187,13 +187,12 @@
             class="relative flex min-h-[400px] items-center justify-center overflow-hidden rounded-2xl bg-black shadow-inner lg:min-h-[550px]"
           >
             @if (hasImage()) {
-              <img
-                #imagePreview
-                [src]="selectedImage()?.url"
-                alt="Meme preview"
+              <canvas
+                #previewCanvas
+                role="img"
+                aria-label="Meme preview"
                 class="max-w-full max-h-[70vh] object-contain mx-auto transition-all duration-300"
-                [style.filter]="computedImageFilter()"
-              />
+              ></canvas>
             } @else if (loadingPreviewUrl()) {
               <img
                 [src]="loadingPreviewUrl()"
@@ -204,22 +203,6 @@
                 <span
                   class="h-12 w-12 animate-spin rounded-full border-4 border-white/20 border-t-white"
                 ></span>
-              </div>
-            }
-            @for (layer of layers(); track layer.id) {
-              <div
-                class="absolute w-full px-4 break-words pointer-events-none select-none z-10 font-[Impact]"
-                [style.top.%]="layer.top"
-                [style.transform]="'translateY(-50%) rotate(' + (layer.rotation ?? 0) + 'deg)'"
-                [style.text-align]="layer.textAlign ?? 'center'"
-                [style.color]="layer.fontColor"
-                [style.font-size.px]="layer.fontSize"
-                [style.font-weight]="layer.fontWeight ?? 'normal'"
-                [style.max-width.px]="layer.maxWidth ?? null"
-                [style.text-shadow]="getLayerTextShadow(layer)"
-                [style.filter]="getLayerTextFilter(layer)"
-              >
-                {{ layer.text }}
               </div>
             }
           </div>

@@ -2,6 +2,27 @@ import { ImageFilter, IMAGE_FILTER_CSS_MAP, TextLayer } from '../models/meme.mod
 
 /** Canvas rendering, CSS filter, and export helpers for meme generation. */
 export class CanvasUtils {
+  private static readonly FONT_STACK = '"Anton", Impact, "Arial Black", sans-serif';
+
+  static wrapText(text: string, maxWidth: number, measureText: (text: string) => number): string[] {
+    return text.split('\n').flatMap((paragraph) => {
+      if (!paragraph) return [''];
+      const lines: string[] = [];
+      let line = '';
+      for (const word of paragraph.split(/\s+/)) {
+        const candidate = line ? `${line} ${word}` : word;
+        if (line && measureText(candidate) > maxWidth) {
+          lines.push(line);
+          line = word;
+        } else {
+          line = candidate;
+        }
+      }
+      lines.push(line);
+      return lines;
+    });
+  }
+
   static getLayerTextShadow(layer: TextLayer): string {
     const color = layer.outlineColor;
     const width = Math.max(1, Math.round(layer.fontSize / 24));
@@ -29,7 +50,7 @@ export class CanvasUtils {
     return new Promise((resolve) => {
       const img = new Image();
       img.crossOrigin = 'anonymous';
-      img.onload = () => {
+      img.onload = async () => {
         const canvas = document.createElement('canvas');
         const ctx = canvas.getContext('2d');
         if (!ctx || !img.naturalWidth || !img.naturalHeight) {
@@ -44,12 +65,31 @@ export class CanvasUtils {
         ctx.filter = 'none';
         ctx.imageSmoothingEnabled = true;
 
+        if (document.fonts) {
+          const fontResults = await Promise.allSettled(
+            layers.map((layer) =>
+              document.fonts.load(
+                `${layer.fontWeight ?? 'normal'} ${layer.fontSize}px ${this.FONT_STACK}`,
+                layer.text,
+              ),
+            ),
+          );
+          for (const result of fontResults) {
+            if (result.status === 'rejected') {
+              console.warn(
+                'CanvasUtils: Font loading failed; using fallback fonts.',
+                result.reason,
+              );
+            }
+          }
+        }
+
         for (const layer of layers) {
           ctx.save();
           ctx.textAlign = layer.textAlign ?? 'center';
           ctx.textBaseline = 'middle';
           ctx.filter = this.getLayerTextFilter(layer);
-          ctx.font = `${layer.fontWeight ?? 'normal'} ${layer.fontSize}px Anton, Impact, sans-serif`;
+          ctx.font = `${layer.fontWeight ?? 'normal'} ${layer.fontSize}px ${this.FONT_STACK}`;
           ctx.strokeStyle = layer.outlineColor;
           ctx.lineWidth = Math.max(2, Math.round(layer.fontSize / 20));
           ctx.fillStyle = layer.fontColor;
@@ -65,8 +105,14 @@ export class CanvasUtils {
           ctx.translate(x, y);
           if (rotation) ctx.rotate(rotation);
           const maxWidth = layer.maxWidth && layer.maxWidth > 0 ? layer.maxWidth : canvas.width;
-          ctx.strokeText(layer.text, 0, 0, maxWidth);
-          ctx.fillText(layer.text, 0, 0, maxWidth);
+          const lines = this.wrapText(layer.text, maxWidth, (text) => ctx.measureText(text).width);
+          const lineHeight = layer.fontSize * 1.2;
+          const firstLineY = -((lines.length - 1) * lineHeight) / 2;
+          lines.forEach((line, index) => {
+            const lineY = firstLineY + index * lineHeight;
+            ctx.strokeText(line, 0, lineY, maxWidth);
+            ctx.fillText(line, 0, lineY, maxWidth);
+          });
           ctx.restore();
         }
 

@@ -2,8 +2,11 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  Injector,
+  OnInit,
   ViewChild,
   computed,
+  effect,
   signal,
   inject,
 } from '@angular/core';
@@ -43,8 +46,18 @@ import { ExportService } from '../../services/export.service';
   styleUrls: ['./meme-editor.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class MemeEditorComponent {
-  @ViewChild('imagePreview') imagePreview?: ElementRef<HTMLImageElement>;
+export class MemeEditorComponent implements OnInit {
+  private readonly injector = inject(Injector);
+  private previewCanvasElement?: HTMLCanvasElement;
+  private previewRenderId = 0;
+
+  @ViewChild('previewCanvas')
+  set previewCanvas(ref: ElementRef<HTMLCanvasElement> | undefined) {
+    this.previewCanvasElement = ref?.nativeElement;
+    if (this.previewCanvasElement) {
+      void this.renderPreview(this.selectedImage()?.url ?? null, this.layers(), this.imageFilter());
+    }
+  }
 
   private geminiService = inject(GeminiService);
   private storageService = inject(StorageService);
@@ -152,6 +165,18 @@ export class MemeEditorComponent {
     void this.initializeStorage();
   }
 
+  ngOnInit(): void {
+    effect(
+      () => {
+        const image = this.selectedImage();
+        const layers = this.layers();
+        const filter = this.imageFilter();
+        void this.renderPreview(image?.url ?? null, layers, filter);
+      },
+      { injector: this.injector },
+    );
+  }
+
   toggleDarkMode(): void {
     this.isDarkMode.update((value) => !value);
     this.updateDarkMode();
@@ -200,8 +225,40 @@ export class MemeEditorComponent {
   }
 
   private getImageDimensions(): { width: number; height: number } | null {
-    const img = this.imagePreview?.nativeElement;
-    return img ? { width: img.naturalWidth, height: img.naturalHeight } : null;
+    return this.imageDimensions();
+  }
+
+  private async renderPreview(
+    imageUrl: string | null,
+    layers: TextLayer[],
+    imageFilter: ImageFilter,
+  ): Promise<void> {
+    const renderId = ++this.previewRenderId;
+    const preview = this.previewCanvasElement;
+    if (!imageUrl || !preview) return;
+
+    const rendered = await CanvasUtils.generateMemeCanvas(imageUrl, layers, imageFilter);
+    if (
+      renderId !== this.previewRenderId ||
+      preview !== this.previewCanvasElement ||
+      this.selectedImage()?.url !== imageUrl
+    ) {
+      return;
+    }
+    if (!rendered) {
+      this.error.set('Failed to render meme preview.');
+      return;
+    }
+
+    preview.width = rendered.width;
+    preview.height = rendered.height;
+    const context = preview.getContext('2d');
+    if (!context) {
+      this.error.set('Failed to render meme preview.');
+      return;
+    }
+    context.clearRect(0, 0, preview.width, preview.height);
+    context.drawImage(rendered, 0, 0);
   }
 
   initializeLayers(imageWidth: number): void {
@@ -421,7 +478,7 @@ export class MemeEditorComponent {
     );
   }
 
-  handleLayerUpdate(event: { property: string; value: string | number }): void {
+  handleLayerUpdate(event: { property: string; value: string | number | null }): void {
     this.updateSelectedLayerProperty(event.property as keyof TextLayer, event.value as never);
   }
 
@@ -475,13 +532,13 @@ export class MemeEditorComponent {
   }
 
   async downloadMeme(): Promise<void> {
-    const preview = this.imagePreview?.nativeElement;
-    if (!preview?.src) {
+    const imageUrl = this.selectedImage()?.url;
+    if (!imageUrl) {
       this.error.set('Cannot generate meme. Please ensure an image is loaded.');
       return;
     }
     const canvas = await CanvasUtils.generateMemeCanvas(
-      preview.src,
+      imageUrl,
       this.layers(),
       this.imageFilter(),
     );
@@ -493,13 +550,13 @@ export class MemeEditorComponent {
   }
 
   async copyMemeToClipboard(): Promise<void> {
-    const preview = this.imagePreview?.nativeElement;
-    if (!preview?.src) {
+    const imageUrl = this.selectedImage()?.url;
+    if (!imageUrl) {
       this.error.set('Cannot copy meme. Please ensure an image is loaded.');
       return;
     }
     const canvas = await CanvasUtils.generateMemeCanvas(
-      preview.src,
+      imageUrl,
       this.layers(),
       this.imageFilter(),
     );

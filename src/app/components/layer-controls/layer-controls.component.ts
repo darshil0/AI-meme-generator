@@ -156,7 +156,7 @@ import { TextLayer } from '../../models/meme.model';
               type="number"
               [ngModel]="layer.maxWidth ?? ''"
               (ngModelChange)="
-                updateProperty.emit({ property: 'maxWidth', value: $event === '' ? 0 : +$event })
+                updateProperty.emit({ property: 'maxWidth', value: $event === '' ? null : +$event })
               "
               min="0"
             />
@@ -202,6 +202,6 @@ export class LayerControlsComponent {
   @Output() deleteLayer = new EventEmitter<{ index: number; event: MouseEvent }>();
   @Output() updateProperty = new EventEmitter<{
     property: keyof TextLayer;
-    value: string | number;
+    value: string | number | null;
   }>();
 }
