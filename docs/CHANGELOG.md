@@ -7,24 +7,45 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Security
+No unreleased changes.
 
-- Hardened the template image proxy with HTTPS and exact-host validation, redirect blocking, request timeouts, raster MIME filtering, and a 10 MiB response limit.
-- Added strict caption request validation and size limits; upstream Gemini error details are no longer returned to clients.
+## [1.11.0] - 2026-12-13
+
+### Added
+
+- Configurable Gemini model selection with `GEMINI_MODEL`, defaulting to `gemini-2.5-flash`.
+- Required caption-tone inputs and a template-level test that verifies tone selection and API propagation.
+- Server `.env` loading for development and production start scripts.
+- Express rate limiting for Gemini generation and template image proxy routes.
+- Configurable CORS origin allowlisting through `ALLOWED_ORIGINS`.
+- Canvas unit tests and frontend test coverage support through `@vitest/coverage-v8`.
+- GitHub Actions CI for frontend and server install, lint, test, and build steps.
+- Engine requirements, strict TypeScript configuration, and a Tailwind class-based dark mode.
+
+### Changed
+
+- Raised the base64 image request parser allowance and aligned it with the 8 MiB frontend/server image limit.
+- Unified canvas preview and export rendering, including font loading, fallback fonts, and text wrapping.
+- Updated caption generation to accept a 200 response with tone and five usable captions.
+- Replaced stale script and dependency setup documentation with `npm ci` and Node 20/22/24 requirements.
+- Removed the manual stylesheet link, esm.sh import map, redundant Angular compiler import, HTML sanitizer, and duplicate font imports.
 
 ### Fixed
 
-- Canvas exports now render the text alignment, font weight, rotation, and maximum-width options defined by text layers.
-- Canvas rendering now handles unavailable contexts and invalid image dimensions without throwing.
-- Replaced the private reset method's template call with a public action, restored the first active layer when loading saved work, and made template-name duplicate checks independent of search filtering.
-- Aligned layer/filter component input and output aliases with the editor template so saved-layer selection and filter controls work with the current bindings.
+- Fixed server `ReadableStream` typing and excluded `*.spec.ts` files from the server build.
+- Protected custom template and editor state operations against stale URLs, missing images, invalid IDs, and storage failures.
+- Added confirmation before loading saved state or starting over.
+- Guarded stale image loads during image selection.
+- Made empty maximum-width values emit `null` rather than `0`.
+- Corrected dark-mode shell and toggle styling.
+- Updated JSON error handling, Gemini quota responses, safety-block responses, and upstream 5xx privacy.
+- Added SSRF protections and route tests for the template image proxy.
 
 ### Documentation
 
-- Added `docs/CODE_AUDIT.md` describing API validation limits, proxy security controls, editor behavior, and verification status.
+- Updated the README with setup, environment variables, limits, privacy, testing, and Node requirements.
+- Updated the developer and Gemini QA guides to match the current implementation.
+- Added CI and release tooling documentation.
 
-### Planned
-
-- Batch meme generation (create multiple variations at once)
-- Template marketplace for community-created templates
-- Advanced image editing tools (crop, rotate, skew)
+[Unreleased]: https://github.com/darshil0/AI-meme-generator/compare/v1.11.0...HEAD
+[1.11.0]: https://github.com/darshil0/AI-meme-generator/releases/tag/v1.11.0

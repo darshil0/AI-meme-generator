@@ -16,6 +16,12 @@ AI Meme Generator is a browser-based meme editor. Choose a built-in template or 
 - Save editor state and custom templates in IndexedDB; download a JPEG or copy a PNG.
 - Toggle light and dark themes.
 
+## Documentation
+
+- [Developer guide](docs/DEV_GUIDE.md)
+- [Gemini QA and architecture guide](docs/GEMINI.md)
+- [Changelog](CHANGELOG.md)
+
 ## Requirements
 
 - Node.js `^20.19.0 || ^22.12.0 || >=24`
