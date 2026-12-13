@@ -54,7 +54,7 @@ npm run format        # Prettier code formatting
   - Text layers: Maximum 10 layers enforced (`MEME_CONSTANTS.MAX_LAYERS`).
   - Image size: Maximum 8 MiB file size limit (`MEME_CONSTANTS.MAX_FILE_SIZE`).
   - Custom templates: Maximum 50 custom templates saved (`MEME_CONSTANTS.MAX_CUSTOM_TEMPLATES`).
-  - Font size range: 10px to 200px.
+  - Font size range: 12px to 200px (`MEME_CONSTANTS.MIN_FONT_SIZE` / `MEME_CONSTANTS.MAX_FONT_SIZE`).
 
 ---
 

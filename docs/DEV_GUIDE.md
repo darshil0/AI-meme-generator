@@ -32,7 +32,7 @@ npm --version   # v9+
 
 ```bash
 git clone https://github.com/darshil0/AI-meme-generator.git
-cd ai-meme-generator
+cd AI-meme-generator
 npm ci
 cd server && npm ci && cd ..
 ```
@@ -43,6 +43,7 @@ cd server && npm ci && cd ..
 cd server
 cat > .env << 'EOF'
 GEMINI_API_KEY=your_actual_key_here
+GEMINI_MODEL=gemini-2.5-flash
 ALLOWED_ORIGINS=http://localhost:4200
 ALLOWED_HOSTS=images.example.com
 NODE_ENV=development

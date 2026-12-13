@@ -4,7 +4,7 @@ This note records the fixes made during the code review and what was checked aft
 
 ## Template image proxy
 
-The backend image proxy accepts only HTTPS URLs on the configured exact-host allowlist, rejects credentials and nonstandard ports, and does not follow redirects. This prevents a permitted host from redirecting requests to an untrusted destination. It accepts common raster image formats only (SVG is intentionally excluded), aborts upstream requests after 10 seconds, and caps returned image data at 10 MiB. Custom `ALLOWED_HOSTS` entries should be bare hostnames, separated by commas.
+The backend image proxy accepts only HTTPS URLs on the configured exact-host allowlist, rejects credentials and nonstandard ports, and does not follow redirects. This prevents a permitted host from redirecting requests to an untrusted destination. It accepts common raster image formats only (SVG is intentionally excluded), aborts upstream requests after 10 seconds, and caps returned image data at 8 MiB. Custom `ALLOWED_HOSTS` entries should be bare hostnames, separated by commas.
 
 ## Caption API input limits
 
