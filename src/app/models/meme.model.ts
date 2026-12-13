@@ -12,6 +12,8 @@ export type { GeneratedCaptionsResponse };
  * Meme template configuration for both default library templates and custom user uploads.
  */
 export interface MemeTemplate {
+  /** Stable identifier for custom templates */
+  id?: string;
   /** Display name of the meme template */
   name: string;
   /** Image URL or base64 data URL */

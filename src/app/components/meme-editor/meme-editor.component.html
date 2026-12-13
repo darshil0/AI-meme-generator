@@ -57,7 +57,7 @@
           </div>
           <div class="text-center">
             <span class="block text-xl font-bold text-gray-900 dark:text-white">Upload Image</span
-            ><span class="text-sm text-gray-500 dark:text-white/50">PNG, JPG, WEBP (Max 10MB)</span>
+            ><span class="text-sm text-gray-500 dark:text-white/50">PNG, JPG, WEBP (Max 8MB)</span>
           </div>
           <input
             id="file-upload"
@@ -157,7 +157,7 @@
                 </button>
               }
               <button
-                (click)="resetEditorState()"
+                (click)="confirmStartOver()"
                 class="text-sm font-medium text-gray-500 dark:text-white/50"
               >
                 Start Over

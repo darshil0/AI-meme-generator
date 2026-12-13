@@ -177,7 +177,13 @@ export class MemeEditorComponent {
 
   private async loadCustomTemplates(): Promise<void> {
     const templates = await this.storageService.getItem<MemeTemplate[]>('customMemeTemplates');
-    if (templates) this.customTemplates.set(templates.filter((template) => template.isCustom));
+    if (templates) {
+      this.customTemplates.set(
+        templates
+          .filter((template) => template.isCustom)
+          .map((template) => ({ ...template, id: template.id ?? globalThis.crypto.randomUUID() })),
+      );
+    }
   }
 
   private async checkForSavedState(): Promise<void> {
@@ -238,6 +244,10 @@ export class MemeEditorComponent {
     this._resetEditorState();
   }
 
+  confirmStartOver(): void {
+    if (window.confirm('Start over and discard the current meme?')) this._resetEditorState();
+  }
+
   private _finalizeImageSelection(dataUrl: string, mimeType: string): void {
     const base64Data = dataUrl.split(',', 2)[1] ?? '';
     this.selectedImage.set({ url: dataUrl, data: base64Data, mimeType });
@@ -246,6 +256,7 @@ export class MemeEditorComponent {
     this.loadingPreviewUrl.set(null);
     const img = new Image();
     img.onload = () => {
+      if (this.selectedImage()?.url !== dataUrl || !img.naturalWidth || !img.naturalHeight) return;
       this.imageDimensions.set({ width: img.naturalWidth, height: img.naturalHeight });
       this.initializeLayers(img.naturalWidth);
     };
@@ -504,9 +515,13 @@ export class MemeEditorComponent {
     if (!this.isEditing()) return;
     const image = this.selectedImage();
     const dimensions = this.imageDimensions();
+    if (!image?.data || !dimensions?.width || !dimensions.height) {
+      this.error.set('Load a valid image before saving your work.');
+      return;
+    }
     const state: SavedMemeState = {
       version: 1,
-      selectedImage: image && dimensions ? { ...image, dimensions } : null,
+      selectedImage: { ...image, dimensions },
       layers: this.layers(),
       imageFilter: this.imageFilter(),
       selectedTemplateName: this.selectedTemplateName(),
@@ -527,6 +542,7 @@ export class MemeEditorComponent {
   }
 
   async loadState(): Promise<void> {
+    if (!window.confirm('Load the saved meme and discard the current work?')) return;
     try {
       const state = await this.storageService.getItem<SavedMemeState>('savedMemeState');
       if (!state) throw new Error('No saved state found');
@@ -583,6 +599,7 @@ export class MemeEditorComponent {
       return;
     }
     const template: MemeTemplate = {
+      id: globalThis.crypto.randomUUID(),
       name,
       url: `data:${image.mimeType};base64,${image.data}`,
       isCustom: true,
@@ -601,10 +618,18 @@ export class MemeEditorComponent {
 
   async deleteCustomTemplate(template: MemeTemplate, event?: Event): Promise<void> {
     event?.stopPropagation();
-    const updated = this.customTemplates().filter((item) => item.url !== template.url);
-    await this.storageService.setItem('customMemeTemplates', updated);
-    this.customTemplates.set(updated);
-    if (this.selectedImage()?.url === template.url) this._resetEditorState();
+    if (!template.id) {
+      this.error.set('Unable to delete this template. Reload the template list and try again.');
+      return;
+    }
+    const updated = this.customTemplates().filter((item) => item.id !== template.id);
+    try {
+      await this.storageService.setItem('customMemeTemplates', updated);
+      this.customTemplates.set(updated);
+      this.error.set(null);
+    } catch {
+      this.error.set('Failed to delete template. Storage might be unavailable.');
+    }
   }
 
   async clearSavedMemeState(): Promise<void> {
@@ -614,10 +639,13 @@ export class MemeEditorComponent {
   }
 
   async clearAllCustomTemplates(): Promise<void> {
-    await this.storageService.removeItem('customMemeTemplates');
-    this.customTemplates.set([]);
-    const selected = this.selectedImage();
-    if (selected && selected.url.startsWith('data:')) this._resetEditorState();
+    try {
+      await this.storageService.removeItem('customMemeTemplates');
+      this.customTemplates.set([]);
+      this.error.set(null);
+    } catch {
+      this.error.set('Failed to clear custom templates. Storage might be unavailable.');
+    }
   }
 
   applyFilter(filter: ImageFilter): void {
