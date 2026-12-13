@@ -1,6 +1,7 @@
 /** AI Meme Generator v1.10.0 | tailwind.config.js */
 /** @type {import('tailwindcss').Config} */
 module.exports = {
+  darkMode: 'class',
   content: ['./index.html', './src/**/*.{html,ts}'],
   theme: {
     extend: {
