@@ -1,4 +1,4 @@
-/** AI Meme Generator v1.10.0 | eslint.config.js */
+/** AI Meme Generator v1.11.0 | eslint.config.js */
 import globals from 'globals';
 import pluginJs from '@eslint/js';
 import tseslint from 'typescript-eslint';
@@ -40,6 +40,6 @@ export default [
     },
   },
   {
-    ignores: ['dist/', 'node_modules/', 'package-lock.json', 'tailwind.config.js'],
+    ignores: ['dist/', '**/dist/**', 'node_modules/', 'package-lock.json', 'tailwind.config.js'],
   },
 ];

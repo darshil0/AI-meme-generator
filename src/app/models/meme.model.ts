@@ -12,6 +12,8 @@ export type { GeneratedCaptionsResponse };
  * Meme template configuration for both default library templates and custom user uploads.
  */
 export interface MemeTemplate {
+  /** Stable identifier for custom templates */
+  id?: string;
   /** Display name of the meme template */
   name: string;
   /** Image URL or base64 data URL */
@@ -48,7 +50,7 @@ export interface TextLayer {
   /** Optional text alignment specification */
   textAlign?: 'left' | 'center' | 'right';
   /** Optional maximum width constraint in pixels */
-  maxWidth?: number;
+  maxWidth?: number | null;
   /** Optional layer rotation angle in degrees */
   rotation?: number;
 }
@@ -114,8 +116,8 @@ export interface SavedMemeState {
  * Application-wide limits and configuration constants.
  */
 export const MEME_CONSTANTS = {
-  /** Maximum allowed file size for image uploads (10MB) */
-  MAX_FILE_SIZE: 10 * 1024 * 1024,
+  /** Maximum allowed file size for image uploads (8MB) */
+  MAX_FILE_SIZE: 8 * 1024 * 1024,
   /** Maximum number of text layers allowed per meme */
   MAX_LAYERS: 10,
   /** Maximum font size in pixels */
@@ -133,7 +135,6 @@ export const MEME_CONSTANTS = {
     'image/gif',
     'image/webp',
     'image/bmp',
-    'image/svg+xml',
   ] as const,
 } as const;
 

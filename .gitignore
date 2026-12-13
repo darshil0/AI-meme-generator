@@ -1,4 +1,4 @@
-# AI Meme Generator v1.10.0 | .gitignore
+# AI Meme Generator v1.11.0 | .gitignore
 # Logs
 logs
 *.log
@@ -10,6 +10,11 @@ lerna-debug.log*
 
 # Dependencies
 node_modules/
+
+# Environment files
+.env
+.env.*
+!.env.example
 
 # Build outputs
 dist/

@@ -2,7 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import captionsRouter from './routes/captions.js';
 import imagesRouter from './routes/images.js';
-import { isGeminiConfigured } from './lib/geminiClient.js';
+import { initializeGemini, isGeminiConfigured } from './lib/geminiClient.js';
 import { logger } from './middleware/logger.js';
 import { errorHandler } from './middleware/error.js';
 
@@ -13,14 +13,30 @@ import { errorHandler } from './middleware/error.js';
  */
 const app = express();
 const port = process.env.PORT || 4000;
+const allowedOrigins = (
+  process.env.ALLOWED_ORIGINS ??
+  process.env.ALLOWED_ORIGIN ??
+  'http://localhost:4200'
+)
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+initializeGemini(process.env.GEMINI_API_KEY);
 
 app.use(
   cors({
-    origin: process.env.ALLOWED_ORIGIN || '*',
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin)) {
+        callback(null, true);
+        return;
+      }
+      callback(Object.assign(new Error('Origin is not allowed.'), { status: 403 }));
+    },
   }),
 );
 
-app.use(express.json({ limit: '10mb' }));
+app.use(express.json({ limit: '11mb' }));
 app.use(logger);
 
 app.use('/api', captionsRouter);

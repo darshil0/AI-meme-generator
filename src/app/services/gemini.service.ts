@@ -10,7 +10,7 @@ interface CaptionsResponse {
   captions: string[];
   tone: string;
   success: boolean;
-  error?: string;
+  message?: string;
 }
 
 /**
@@ -38,16 +38,6 @@ export class GeminiService {
   }
 
   /**
-   * Sanitizes generated caption strings by removing HTML tags.
-   * @param captions Raw array of caption strings.
-   * @returns Cleaned array of captions.
-   */
-  private sanitizeCaptions(captions: string[]): string[] {
-    const tagRegex = /<[^>]*>/g;
-    return captions.map((caption) => caption.replace(tagRegex, '').trim());
-  }
-
-  /**
    * Requests AI caption suggestions based on uploaded base64 image data.
    * @param base64ImageData Base64 string of the image.
    * @param mimeType Image MIME type.
@@ -71,10 +61,10 @@ export class GeminiService {
     );
 
     if (!resp?.success) {
-      throw new Error(resp?.error ?? 'Failed to generate captions.');
+      throw new Error(resp?.message ?? 'Failed to generate captions.');
     }
 
-    return this.sanitizeCaptions(resp.captions ?? []);
+    return (resp.captions ?? []).map((caption) => caption.trim());
   }
 
   /**
@@ -98,9 +88,9 @@ export class GeminiService {
     );
 
     if (!resp?.success) {
-      throw new Error(resp?.error ?? 'Failed to generate captions.');
+      throw new Error(resp?.message ?? 'Failed to generate captions.');
     }
 
-    return this.sanitizeCaptions(resp.captions ?? []);
+    return (resp.captions ?? []).map((caption) => caption.trim());
   }
 }

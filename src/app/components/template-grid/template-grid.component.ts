@@ -31,7 +31,7 @@ import { MemeTemplate } from '../../models/meme.model';
         <div
           class="grid grid-cols-4 sm:grid-cols-5 gap-3 max-h-72 overflow-y-auto pr-2 scrollbar-thin"
         >
-          @for (template of templates; track template.url) {
+          @for (template of templates; track template.id ?? template.url) {
             <div class="relative group aspect-square">
               <button
                 (click)="selectTemplate.emit(template)"

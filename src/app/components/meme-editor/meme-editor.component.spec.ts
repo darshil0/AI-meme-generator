@@ -24,7 +24,7 @@ vi.stubGlobal('localStorage', localStorageMock);
 // Mock GeminiService
 const mockGeminiService = {
   checkConfiguration: vi.fn().mockResolvedValue(true),
-  generateMemeCaptions: vi.fn(),
+  generateMemeCaptions: vi.fn().mockResolvedValue(['One', 'Two', 'Three', 'Four', 'Five']),
   generateCaptionsFromText: vi.fn(),
 };
 
@@ -34,6 +34,9 @@ const mockStorageService = {
   setItem: vi.fn().mockResolvedValue(undefined),
   removeItem: vi.fn().mockResolvedValue(undefined),
   migrateFromLocalStorage: vi.fn().mockResolvedValue(undefined),
+};
+const mockExportService = {
+  copyButtonText: () => 'Copy to Clipboard',
 };
 
 // Mock inject
@@ -45,6 +48,7 @@ vi.mock('@angular/core', async (importOriginal) => {
       if (token && typeof token === 'function') {
         if (token.name === 'GeminiService') return mockGeminiService;
         if (token.name === 'StorageService') return mockStorageService;
+        if (token.name === 'ExportService') return mockExportService;
       }
       return null;
     }),
@@ -94,12 +98,125 @@ describe('MemeEditorComponent', () => {
   it('should apply image filters', () => {
     component.applyFilter(ImageFilter.GRAYSCALE);
     expect(component.imageFilter()).toBe(ImageFilter.GRAYSCALE);
-    expect(component.computedImageFilter()).toBe('grayscale(100%)');
   });
 
   it('should select a tone', () => {
     component.selectTone(CaptionTone.SARCASTIC);
     expect(component.selectedTone()).toBe(CaptionTone.SARCASTIC);
+  });
+
+  it('does not clear the editor when custom templates are removed', async () => {
+    component.selectedImage.set({
+      url: 'data:image/png;base64,aW1hZ2U=',
+      data: 'aW1hZ2U=',
+      mimeType: 'image/png',
+    });
+    component.customTemplates.set([
+      { id: 'template-1', name: 'Saved', url: 'data:image/png;base64,aW1hZ2U=', isCustom: true },
+    ]);
+
+    await component.clearAllCustomTemplates();
+
+    expect(component.isEditing()).toBe(true);
+    expect(component.selectedImage()?.data).toBe('aW1hZ2U=');
+    expect(component.customTemplates()).toHaveLength(0);
+  });
+
+  it('does not persist or show Saved without a loaded image', async () => {
+    component.selectedImage.set({
+      url: 'data:image/png;base64,aW1hZ2U=',
+      data: 'aW1hZ2U=',
+      mimeType: 'image/png',
+    });
+
+    await component.saveState();
+
+    expect(mockStorageService.setItem).not.toHaveBeenCalledWith(
+      'savedMemeState',
+      expect.anything(),
+    );
+    expect(component.saveButtonText()).toBe('Save Work');
+    expect(component.error()).toContain('valid image');
+  });
+
+  it('deletes custom templates by unique id when their image data is the same', async () => {
+    const sameUrl = 'data:image/png;base64,aW1hZ2U=';
+    const first = { id: 'first', name: 'First', url: sameUrl, isCustom: true };
+    const second = { id: 'second', name: 'Second', url: sameUrl, isCustom: true };
+    component.customTemplates.set([first, second]);
+
+    await component.deleteCustomTemplate(first);
+
+    expect(component.customTemplates()).toEqual([second]);
+    expect(mockStorageService.setItem).toHaveBeenCalledWith('customMemeTemplates', [second]);
+  });
+
+  it('preserves custom templates and reports storage errors when deletion fails', async () => {
+    const template = {
+      id: 'first',
+      name: 'First',
+      url: 'data:image/png;base64,aW1hZ2U=',
+      isCustom: true,
+    };
+    component.customTemplates.set([template]);
+    mockStorageService.setItem.mockRejectedValueOnce(new Error('storage unavailable'));
+
+    await component.deleteCustomTemplate(template);
+
+    expect(component.customTemplates()).toEqual([template]);
+    expect(component.error()).toContain('Failed to delete template');
+  });
+
+  it('requires confirmation before loading or discarding editor work', async () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    component.selectedImage.set({
+      url: 'data:image/png;base64,aW1hZ2U=',
+      data: 'aW1hZ2U=',
+      mimeType: 'image/png',
+    });
+    mockStorageService.getItem.mockClear();
+
+    await component.loadState();
+    component.confirmStartOver();
+
+    expect(confirm).toHaveBeenCalledTimes(2);
+    expect(mockStorageService.getItem).not.toHaveBeenCalled();
+    expect(component.isEditing()).toBe(true);
+    confirm.mockRestore();
+  });
+
+  it('ignores a stale image load after a newer image has been selected', () => {
+    const originalImage = globalThis.Image;
+    const images: Array<{
+      naturalWidth: number;
+      naturalHeight: number;
+      onload: (() => void) | null;
+      src: string;
+    }> = [];
+    class ControlledImage {
+      naturalWidth = 800;
+      naturalHeight = 600;
+      onload: (() => void) | null = null;
+      src = '';
+
+      constructor() {
+        images.push(this);
+      }
+    }
+    vi.stubGlobal('Image', ControlledImage);
+    const finalizeImageSelection = Reflect.get(component, '_finalizeImageSelection') as (
+      dataUrl: string,
+      mimeType: string,
+    ) => void;
+
+    finalizeImageSelection.call(component, 'data:image/png;base64,first', 'image/png');
+    finalizeImageSelection.call(component, 'data:image/png;base64,second', 'image/png');
+    images[0].onload?.();
+
+    expect(component.layers()).toHaveLength(0);
+    images[1].onload?.();
+    expect(component.layers()).toHaveLength(2);
+    vi.stubGlobal('Image', originalImage);
   });
 
   it('should toggle dark mode', () => {

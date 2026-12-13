@@ -2,21 +2,29 @@ import { GoogleGenAI, Type } from '@google/genai';
 
 let ai: GoogleGenAI | null = null;
 
+export class GeminiGenerationError extends Error {
+  constructor(
+    message: string,
+    readonly statusCode: 422 | 502,
+  ) {
+    super(message);
+    this.name = 'GeminiGenerationError';
+  }
+}
+
 /**
  * Initializes the GoogleGenAI client instance with the given API key.
  * @param apiKey Google Gemini API key string or undefined.
  */
 export function initializeGemini(apiKey: string | undefined): void {
   if (!apiKey) {
-    console.warn('[Gemini] GEMINI_API_KEY is not set. Caption endpoints will fail.');
     ai = null;
   } else {
     ai = new GoogleGenAI({ apiKey });
   }
 }
 
-// Initial initialization with environment variable
-initializeGemini(process.env.GEMINI_API_KEY);
+export const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
 
 /**
  * Checks whether the Gemini API client is initialized.
@@ -24,16 +32,6 @@ initializeGemini(process.env.GEMINI_API_KEY);
  */
 export function isGeminiConfigured(): boolean {
   return !!ai;
-}
-
-/**
- * Sanitizes captions by stripping HTML tags and trimming whitespace.
- * @param captions Raw string array returned by API.
- * @returns Cleaned array of caption strings.
- */
-function sanitizeCaptions(captions: string[]): string[] {
-  const tagRegex = /<[^>]*>/g;
-  return captions.map((c) => c.replace(tagRegex, '').trim());
 }
 
 /**
@@ -49,7 +47,7 @@ async function generateCaptions(contents: {
   }
 
   const response = await ai.models.generateContent({
-    model: 'gemini-2.0-flash',
+    model: GEMINI_MODEL,
     contents,
     config: {
       responseMimeType: 'application/json',
@@ -63,10 +61,21 @@ async function generateCaptions(contents: {
     },
   });
 
-  const jsonString = response.candidates?.[0]?.content?.parts?.[0]?.text;
+  const candidate = response.candidates?.[0];
+  if (
+    String(candidate?.finishReason ?? '').toUpperCase() === 'SAFETY' ||
+    String(response.promptFeedback?.blockReason ?? '').toUpperCase() === 'SAFETY'
+  ) {
+    throw new GeminiGenerationError(
+      'The image or prompt was blocked by Gemini safety filters.',
+      422,
+    );
+  }
+
+  const jsonString = candidate?.content?.parts?.[0]?.text;
 
   if (!jsonString) {
-    throw new Error('Empty response from Gemini.');
+    throw new GeminiGenerationError('Gemini returned an empty caption response.', 502);
   }
 
   let parsed: unknown;
@@ -82,7 +91,11 @@ async function generateCaptions(contents: {
   }
 
   const stringArray = parsed.filter((item): item is string => typeof item === 'string');
-  return sanitizeCaptions(stringArray.slice(0, 5));
+  const captions = stringArray.slice(0, 5).map((caption) => caption.trim());
+  if (captions.length === 0) {
+    throw new GeminiGenerationError('Gemini returned no usable captions.', 502);
+  }
+  return captions;
 }
 
 /**
