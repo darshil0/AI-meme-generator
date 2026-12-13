@@ -28,14 +28,14 @@ You write clear, concise answers optimized for an experienced QA lead.
 ### Backend
 
 - **Runtime**: Node.js (Express) using `tsx` native ES Module execution.
-- **API Testing**: SuperTest / Vitest or Playwright API testing.
-- **SDK**: `@google/genai` v1.52.0 for Gemini API communication (`gemini-2.0-flash`).
+- **API Testing**: Vitest route tests.
+- **SDK**: `@google/genai` v1.52.0 for Gemini API communication. The model is selected with `GEMINI_MODEL` and defaults to `gemini-2.5-flash`.
 
 ### Testing Tools & Commands
 
 ```bash
-npm run test          # Vitest unit test suite
-npm run test:e2e      # Playwright E2E test suite
+npm test              # Vitest unit test suite
+npm run test:coverage # Vitest coverage report
 npm run lint          # ESLint code linting
 npm run format        # Prettier code formatting
 ```
@@ -52,7 +52,7 @@ npm run format        # Prettier code formatting
   - Low Risk: Static template searching and text formatting.
 - **Boundary analysis**:
   - Text layers: Maximum 10 layers enforced (`MEME_CONSTANTS.MAX_LAYERS`).
-  - Image size: Maximum 10MB file size limit (`MEME_CONSTANTS.MAX_FILE_SIZE`).
+  - Image size: Maximum 8 MiB file size limit (`MEME_CONSTANTS.MAX_FILE_SIZE`).
   - Custom templates: Maximum 50 custom templates saved (`MEME_CONSTANTS.MAX_CUSTOM_TEMPLATES`).
   - Font size range: 10px to 200px.
 
@@ -71,8 +71,8 @@ npm run format        # Prettier code formatting
   8. Dramatic
   9. Inspirational
   10. Snarky
-- **Sanitization**: All generated captions are sanitized to strip HTML tags (`<...>`) before rendering on the canvas.
-- **Rate limiting & Fallback**: Handle server-side 500/429 errors gracefully with user error messages in the UI.
+- **Rendering**: Captions are drawn as canvas text, not interpreted as HTML.
+- **Rate limiting & Errors**: Handle JSON error responses, including HTTP 429 quota/rate-limit responses, gracefully in the UI.
 
 ---
 
@@ -86,4 +86,4 @@ npm run format        # Prettier code formatting
 
 ---
 
-**Last Updated**: September 2026 | **Version**: 1.11.0
+**Last Updated**: 2026-12-13 | **Version**: 1.11.0

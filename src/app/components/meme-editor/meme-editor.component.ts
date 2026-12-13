@@ -20,7 +20,6 @@ import {
   ImageFilter,
   MemeTemplate,
   TextLayer,
-  IMAGE_FILTER_CSS_MAP,
   SavedMemeState,
   MEME_CONSTANTS,
 } from '../../models/meme.model';
@@ -86,15 +85,6 @@ export class MemeEditorComponent implements OnInit {
   selectedLayerIndex = signal<number | null>(null);
   private nextLayerId = signal(1);
   imageFilter = signal<ImageFilter>(ImageFilter.NONE);
-  filters: ImageFilter[] = [
-    ImageFilter.NONE,
-    ImageFilter.GRAYSCALE,
-    ImageFilter.SEPIA,
-    ImageFilter.INVERT,
-    ImageFilter.BLUR,
-    ImageFilter.BRIGHTNESS,
-    ImageFilter.CONTRAST,
-  ];
   selectedTone = signal<CaptionTone>(CaptionTone.HUMOROUS);
   tones: CaptionTone[] = [
     CaptionTone.HUMOROUS,
@@ -128,10 +118,6 @@ export class MemeEditorComponent implements OnInit {
       ? currentLayers[index]
       : null;
   });
-  computedImageFilter = computed(
-    () => IMAGE_FILTER_CSS_MAP[this.imageFilter()] || IMAGE_FILTER_CSS_MAP[ImageFilter.NONE],
-  );
-
   defaultTemplates: MemeTemplate[] = [
     { name: 'Surprised Pikachu', url: '/api/template-image?url=https://i.imgur.com/2N2gM4i.jpg' },
     { name: 'Doge', url: '/api/template-image?url=https://i.imgur.com/Vb69B6Y.jpg' },
@@ -215,13 +201,6 @@ export class MemeEditorComponent implements OnInit {
     this.savedStateExists.set(
       !!(await this.storageService.getItem<SavedMemeState>('savedMemeState')),
     );
-  }
-
-  getLayerTextShadow(layer: TextLayer): string {
-    return CanvasUtils.getLayerTextShadow(layer);
-  }
-  getLayerTextFilter(layer: TextLayer): string {
-    return CanvasUtils.getLayerTextFilter(layer);
   }
 
   private getImageDimensions(): { width: number; height: number } | null {

@@ -23,18 +23,6 @@ export class CanvasUtils {
     });
   }
 
-  static getLayerTextShadow(layer: TextLayer): string {
-    const color = layer.outlineColor;
-    const width = Math.max(1, Math.round(layer.fontSize / 24));
-    return [
-      `-${width}px -${width}px 0 ${color}`,
-      `${width}px -${width}px 0 ${color}`,
-      `-${width}px ${width}px 0 ${color}`,
-      `${width}px ${width}px 0 ${color}`,
-      `0 0 ${width * 2}px rgba(0,0,0,0.5)`,
-    ].join(', ');
-  }
-
   static getLayerTextFilter(layer: TextLayer): string {
     return layer.textBlur > 0 ? `blur(${layer.textBlur}px)` : 'none';
   }

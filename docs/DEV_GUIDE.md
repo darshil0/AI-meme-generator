@@ -13,7 +13,7 @@ Comprehensive technical reference for developers contributing to the AI Meme Gen
 | [Services](#-service-apis)                 | API reference for all services                   |
 | [Code Standards](#-code-standards)         | TypeScript, Angular, naming conventions          |
 | [Common Tasks](#-common-development-tasks) | Filter, prompt, component walkthroughs with code |
-| [Testing](#-testing-strategy)              | Vitest & Playwright patterns, test examples      |
+| [Testing](#-testing-strategy)              | Vitest patterns and test examples                |
 | [API Endpoints](#-backend-api-reference)   | Gemini proxy, image proxy routes                 |
 | [Troubleshooting](#-troubleshooting)       | Common issues + solutions                        |
 
@@ -24,17 +24,17 @@ Comprehensive technical reference for developers contributing to the AI Meme Gen
 ### Prerequisites
 
 ```bash
-node --version  # v18+
+node --version  # ^20.19.0 || ^22.12.0 || >=24
 npm --version   # v9+
 ```
 
 ### Clone & Install
 
 ```bash
-git clone https://github.com/your-org/ai-meme-generator.git
+git clone https://github.com/darshil0/AI-meme-generator.git
 cd ai-meme-generator
-npm install --legacy-peer-deps
-cd server && npm install && cd ..
+npm ci
+cd server && npm ci && cd ..
 ```
 
 ### Configure Backend
@@ -43,8 +43,8 @@ cd server && npm install && cd ..
 cd server
 cat > .env << 'EOF'
 GEMINI_API_KEY=your_actual_key_here
-ALLOWED_ORIGIN=http://localhost:4200
-ALLOWED_HOSTS=i.imgur.com,imgflip.com,i.imgflip.com,memegen.link,i.redd.it,giphy.com,media.giphy.com,unsplash.com,images.unsplash.com
+ALLOWED_ORIGINS=http://localhost:4200
+ALLOWED_HOSTS=images.example.com
 NODE_ENV=development
 PORT=4000
 EOF
@@ -66,8 +66,8 @@ npm run dev
 ### Verify Setup
 
 ```bash
-npm run test              # Vitest unit tests pass
-npm run test:e2e          # Playwright E2E tests pass
+npm test                  # Vitest unit tests pass
+npm run test:coverage     # Vitest coverage report
 npm run lint              # No linting errors
 curl http://localhost:4000/api/health  # Backend responds {"status":"ok"}
 ```
@@ -83,7 +83,7 @@ MemeEditorComponent (Orchestrator)
 ├── TemplateGridComponent       (Template selection & search)
 ├── AiCaptionsComponent          (Gemini tone selection & generation trigger)
 ├── LayerControlsComponent       (Text layer management & styling)
-└── FilterControlsComponent      (CSS image filter selection)
+└── FilterControlsComponent       (Image filter selection)
 
 Services
 ├── GeminiService                (Communicates with Express Gemini backend endpoints)
@@ -213,15 +213,7 @@ export const IMAGE_FILTER_CSS_MAP: Record<ImageFilter, string> = {
 };
 ```
 
-**Step 2: Update component filters list** (`src/app/components/meme-editor/meme-editor.component.ts`)
-
-```typescript
-filters: ImageFilter[] = [
-  ImageFilter.NONE,
-  ImageFilter.GRAYSCALE,
-  ImageFilter.VINTAGE, // Add to available filter buttons
-];
-```
+The filter-controls component displays every `ImageFilter` enum value by default. Add the new enum value and CSS mapping; no editor-side filter list is needed.
 
 ---
 
@@ -273,13 +265,7 @@ describe('ExportService', () => {
 });
 ```
 
-### End-to-End Tests (Playwright)
-
-Run Playwright E2E tests covering editor interaction:
-
-```bash
-npm run test:e2e
-```
+Generate a coverage report with `npm run test:coverage`. There is no configured Playwright E2E suite.
 
 ---
 
@@ -376,4 +362,4 @@ See [Code audit fixes](CODE_AUDIT.md) for backend validation limits, proxy restr
 
 ---
 
-**Last Updated**: 2026-11-09 | **Version**: 1.11.0
+**Last Updated**: 2026-12-13 | **Version**: 1.11.0

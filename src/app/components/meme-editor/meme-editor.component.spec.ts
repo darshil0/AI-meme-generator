@@ -98,7 +98,6 @@ describe('MemeEditorComponent', () => {
   it('should apply image filters', () => {
     component.applyFilter(ImageFilter.GRAYSCALE);
     expect(component.imageFilter()).toBe(ImageFilter.GRAYSCALE);
-    expect(component.computedImageFilter()).toBe('grayscale(100%)');
   });
 
   it('should select a tone', () => {

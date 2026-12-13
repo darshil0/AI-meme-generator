@@ -35,16 +35,6 @@ export function isGeminiConfigured(): boolean {
 }
 
 /**
- * Sanitizes captions by stripping HTML tags and trimming whitespace.
- * @param captions Raw string array returned by API.
- * @returns Cleaned array of caption strings.
- */
-function sanitizeCaptions(captions: string[]): string[] {
-  const tagRegex = /<[^>]*>/g;
-  return captions.map((c) => c.replace(tagRegex, '').trim());
-}
-
-/**
  * Executes content generation via Google Gemini API using structured JSON output schemas.
  * @param contents Content payload containing text prompts or inline image data.
  * @returns Promise resolving to an array of up to 5 caption strings.
@@ -101,7 +91,7 @@ async function generateCaptions(contents: {
   }
 
   const stringArray = parsed.filter((item): item is string => typeof item === 'string');
-  const captions = sanitizeCaptions(stringArray.slice(0, 5));
+  const captions = stringArray.slice(0, 5).map((caption) => caption.trim());
   if (captions.length === 0) {
     throw new GeminiGenerationError('Gemini returned no usable captions.', 502);
   }
