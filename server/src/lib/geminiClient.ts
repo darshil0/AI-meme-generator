@@ -2,6 +2,16 @@ import { GoogleGenAI, Type } from '@google/genai';
 
 let ai: GoogleGenAI | null = null;
 
+export class GeminiGenerationError extends Error {
+  constructor(
+    message: string,
+    readonly statusCode: 422 | 502,
+  ) {
+    super(message);
+    this.name = 'GeminiGenerationError';
+  }
+}
+
 /**
  * Initializes the GoogleGenAI client instance with the given API key.
  * @param apiKey Google Gemini API key string or undefined.
@@ -61,10 +71,18 @@ async function generateCaptions(contents: {
     },
   });
 
-  const jsonString = response.candidates?.[0]?.content?.parts?.[0]?.text;
+  const candidate = response.candidates?.[0];
+  if (
+    String(candidate?.finishReason ?? '').toUpperCase() === 'SAFETY' ||
+    String(response.promptFeedback?.blockReason ?? '').toUpperCase() === 'SAFETY'
+  ) {
+    throw new GeminiGenerationError('The image or prompt was blocked by Gemini safety filters.', 422);
+  }
+
+  const jsonString = candidate?.content?.parts?.[0]?.text;
 
   if (!jsonString) {
-    throw new Error('Empty response from Gemini.');
+    throw new GeminiGenerationError('Gemini returned an empty caption response.', 502);
   }
 
   let parsed: unknown;
@@ -80,7 +98,11 @@ async function generateCaptions(contents: {
   }
 
   const stringArray = parsed.filter((item): item is string => typeof item === 'string');
-  return sanitizeCaptions(stringArray.slice(0, 5));
+  const captions = sanitizeCaptions(stringArray.slice(0, 5));
+  if (captions.length === 0) {
+    throw new GeminiGenerationError('Gemini returned no usable captions.', 502);
+  }
+  return captions;
 }
 
 /**

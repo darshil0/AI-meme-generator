@@ -29,8 +29,8 @@ export interface GeneratedCaptionsResponse {
   tone: string;
   /** Whether the request succeeded */
   success: boolean;
-  /** Error message if request failed */
-  error?: string;
+  /** Human-readable error message if request failed */
+  message?: string;
 }
 
 /**

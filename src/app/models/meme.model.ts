@@ -114,8 +114,8 @@ export interface SavedMemeState {
  * Application-wide limits and configuration constants.
  */
 export const MEME_CONSTANTS = {
-  /** Maximum allowed file size for image uploads (10MB) */
-  MAX_FILE_SIZE: 10 * 1024 * 1024,
+  /** Maximum allowed file size for image uploads (8MB) */
+  MAX_FILE_SIZE: 8 * 1024 * 1024,
   /** Maximum number of text layers allowed per meme */
   MAX_LAYERS: 10,
   /** Maximum font size in pixels */
@@ -133,7 +133,6 @@ export const MEME_CONSTANTS = {
     'image/gif',
     'image/webp',
     'image/bmp',
-    'image/svg+xml',
   ] as const,
 } as const;
 

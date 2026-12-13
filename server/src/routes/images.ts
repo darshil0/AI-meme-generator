@@ -1,9 +1,18 @@
 import { Router } from 'express';
+import { rateLimit } from 'express-rate-limit';
 
 const router = Router();
-const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
+const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 const UPSTREAM_TIMEOUT_MS = 10_000;
 const ALLOWED_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/bmp']);
+const imageProxyRateLimit = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 60,
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: (_req, res) =>
+    res.status(429).json({ success: false, message: 'Too many image requests. Try again later.' }),
+});
 const DEFAULT_ALLOWED_HOSTS = [
   'i.imgur.com',
   'imgflip.com',
@@ -28,17 +37,17 @@ function getAllowedHosts(): Set<string> {
  * GET /api/template-image?url=https://...
  * Proxies approved raster images while limiting destinations, response size, and request time.
  */
-router.get('/template-image', async (req, res) => {
+router.get('/template-image', imageProxyRateLimit, async (req, res) => {
   const rawUrl = req.query.url;
   if (typeof rawUrl !== 'string' || !rawUrl.trim()) {
-    return res.status(400).send('A single url parameter is required');
+    return res.status(400).json({ success: false, message: 'A single url parameter is required.' });
   }
 
   let parsed: URL;
   try {
     parsed = new URL(rawUrl);
   } catch {
-    return res.status(400).send('Invalid image URL');
+    return res.status(400).json({ success: false, message: 'Invalid image URL.' });
   }
 
   if (
@@ -48,7 +57,7 @@ router.get('/template-image', async (req, res) => {
     (parsed.port && parsed.port !== '443') ||
     !getAllowedHosts().has(parsed.hostname.toLowerCase())
   ) {
-    return res.status(400).send('Image URL host or protocol is not allowed');
+    return res.status(400).json({ success: false, message: 'Image URL host or protocol is not allowed.' });
   }
 
   try {
@@ -59,26 +68,26 @@ router.get('/template-image', async (req, res) => {
 
     // Do not follow redirects: the redirect target would bypass our host allowlist.
     if (upstream.status >= 300 && upstream.status < 400) {
-      return res.status(502).send('Image redirects are not supported');
+      return res.status(502).json({ success: false, message: 'Image redirects are not supported.' });
     }
     if (!upstream.ok) {
-      return res.status(502).send('Failed to fetch image from upstream');
+      return res.status(502).json({ success: false, message: 'Failed to fetch image from upstream.' });
     }
 
     const contentType = upstream.headers.get('content-type')?.split(';', 1)[0].trim().toLowerCase();
     if (!contentType || !ALLOWED_IMAGE_TYPES.has(contentType)) {
       await upstream.body?.cancel();
-      return res.status(415).send('URL did not resolve to a supported raster image');
+      return res.status(415).json({ success: false, message: 'URL did not resolve to a supported raster image.' });
     }
 
     const contentLength = Number(upstream.headers.get('content-length'));
     if (Number.isFinite(contentLength) && contentLength > MAX_IMAGE_BYTES) {
       await upstream.body?.cancel();
-      return res.status(413).send('Image exceeds the maximum allowed size');
+      return res.status(413).json({ success: false, message: 'Image exceeds the maximum allowed size.' });
     }
 
     if (!upstream.body) {
-      return res.status(502).send('Upstream image body unavailable');
+      return res.status(502).json({ success: false, message: 'Upstream image body unavailable.' });
     }
 
     const chunks: Buffer[] = [];
@@ -91,7 +100,7 @@ router.get('/template-image', async (req, res) => {
       totalBytes += buffer.length;
       if (totalBytes > MAX_IMAGE_BYTES) {
         await reader.cancel();
-        return res.status(413).send('Image exceeds the maximum allowed size');
+        return res.status(413).json({ success: false, message: 'Image exceeds the maximum allowed size.' });
       }
       chunks.push(buffer);
     }
@@ -104,7 +113,7 @@ router.get('/template-image', async (req, res) => {
   } catch (error) {
     console.error('Error in /template-image:', error);
     if (!res.headersSent) {
-      return res.status(502).send('Unable to fetch image from upstream');
+      return res.status(502).json({ success: false, message: 'Unable to fetch image from upstream.' });
     }
   }
 });

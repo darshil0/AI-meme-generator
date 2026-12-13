@@ -22,12 +22,13 @@ export const errorHandler = (
 ): void => {
   console.error(`[Error] ${req.method} ${req.url}:`, err);
 
-  const status = err.status || 500;
-  const message = err.message || 'Internal Server Error';
+  const status = err.status && err.status >= 400 && err.status < 500 ? err.status : 500;
+  const message =
+    status === 413
+      ? 'Request body exceeds the maximum allowed size.'
+      : status === 500
+        ? 'Internal server error.'
+        : err.message || 'Request failed.';
 
-  res.status(status).json({
-    success: false,
-    error: message,
-    stack: process.env.NODE_ENV === 'development' ? err.stack : undefined,
-  });
+  res.status(status).json({ success: false, message });
 };

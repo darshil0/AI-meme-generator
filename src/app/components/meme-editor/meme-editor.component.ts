@@ -7,6 +7,7 @@ import {
   signal,
   inject,
 } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { GeminiService } from '../../services/gemini.service';
@@ -200,7 +201,7 @@ export class MemeEditorComponent {
     const file = input?.files?.[0];
     if (!input || !file) return;
     if (!MEME_CONSTANTS.SUPPORTED_MIME_TYPES.includes(file.type as (typeof MEME_CONSTANTS.SUPPORTED_MIME_TYPES)[number])) {
-      this.error.set('Unsupported image type. Please use JPG, PNG, GIF, WebP, BMP, or SVG.');
+      this.error.set('Unsupported image type. Please use JPG, PNG, GIF, WebP, or BMP.');
       return;
     }
     if (file.size > MEME_CONSTANTS.MAX_FILE_SIZE) {
@@ -329,7 +330,13 @@ export class MemeEditorComponent {
         : await this.geminiService.generateCaptionsFromText(this.selectedTemplateName()!, this.selectedTone(), this.userContext());
       this.captions.set(captions.slice(0, 10));
     } catch (error) {
-      this.error.set(error instanceof Error ? error.message : 'Failed to generate captions.');
+      this.error.set(
+        error instanceof HttpErrorResponse
+          ? error.error?.message ?? 'Failed to generate captions.'
+          : error instanceof Error
+            ? error.message
+            : 'Failed to generate captions.',
+      );
     } finally { this.isLoading.set(false); }
   }
 

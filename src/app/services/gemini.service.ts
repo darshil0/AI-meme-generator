@@ -10,7 +10,7 @@ interface CaptionsResponse {
   captions: string[];
   tone: string;
   success: boolean;
-  error?: string;
+  message?: string;
 }
 
 /**
@@ -71,7 +71,7 @@ export class GeminiService {
     );
 
     if (!resp?.success) {
-      throw new Error(resp?.error ?? 'Failed to generate captions.');
+      throw new Error(resp?.message ?? 'Failed to generate captions.');
     }
 
     return this.sanitizeCaptions(resp.captions ?? []);
@@ -98,7 +98,7 @@ export class GeminiService {
     );
 
     if (!resp?.success) {
-      throw new Error(resp?.error ?? 'Failed to generate captions.');
+      throw new Error(resp?.message ?? 'Failed to generate captions.');
     }
 
     return this.sanitizeCaptions(resp.captions ?? []);
