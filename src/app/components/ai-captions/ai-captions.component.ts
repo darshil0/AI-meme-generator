@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, EventEmitter, Input, Output, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CaptionTone } from '../../models/meme.model';
@@ -26,20 +26,20 @@ import { CaptionTone } from '../../models/meme.model';
             Select a Tone
           </h3>
           <div class="flex flex-wrap gap-2">
-            @for (tone of tones; track tone) {
+            @for (tone of tones(); track tone) {
               <button
                 (click)="onToneSelect(tone)"
                 type="button"
-                [attr.aria-pressed]="selectedTone === tone"
+                [attr.aria-pressed]="selectedTone() === tone"
                 class="px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-300 capitalize border border-gray-200 dark:border-white/10"
-                [class.bg-purple-600]="selectedTone === tone"
-                [class.text-white]="selectedTone === tone"
-                [class.bg-white/50]="selectedTone !== tone"
-                [class.dark:bg-white/5]="selectedTone !== tone"
-                [class.text-gray-600]="selectedTone !== tone"
-                [class.dark:text-gray-300]="selectedTone !== tone"
-                [class.hover:bg-white/80]="selectedTone !== tone"
-                [class.dark:hover:bg-white/10]="selectedTone !== tone"
+                [class.bg-purple-600]="selectedTone() === tone"
+                [class.text-white]="selectedTone() === tone"
+                [class.bg-white/50]="selectedTone() !== tone"
+                [class.dark:bg-white/5]="selectedTone() !== tone"
+                [class.text-gray-600]="selectedTone() !== tone"
+                [class.dark:text-gray-300]="selectedTone() !== tone"
+                [class.hover:bg-white/80]="selectedTone() !== tone"
+                [class.dark:hover:bg-white/10]="selectedTone() !== tone"
               >
                 {{ tone }}
               </button>
@@ -123,9 +123,9 @@ import { CaptionTone } from '../../models/meme.model';
 })
 export class AiCaptionsComponent {
   /** List of available caption tones */
-  @Input() tones: CaptionTone[] = [];
+  readonly tones = input.required<CaptionTone[]>();
   /** Currently selected caption tone */
-  @Input() selectedTone: CaptionTone | null = null;
+  readonly selectedTone = input.required<CaptionTone | null>();
   /** User-provided context text */
   @Input() userContext: string = '';
   /** Loading state indicator for AI generation process */

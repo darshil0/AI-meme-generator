@@ -1,5 +1,6 @@
 import '@angular/compiler';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/angular';
 import { MemeEditorComponent } from './meme-editor.component';
 import { CaptionTone, ImageFilter } from '../../models/meme.model';
 
@@ -24,7 +25,7 @@ vi.stubGlobal('localStorage', localStorageMock);
 // Mock GeminiService
 const mockGeminiService = {
   checkConfiguration: vi.fn().mockResolvedValue(true),
-  generateMemeCaptions: vi.fn(),
+  generateMemeCaptions: vi.fn().mockResolvedValue(['One', 'Two', 'Three', 'Four', 'Five']),
   generateCaptionsFromText: vi.fn(),
 };
 
@@ -34,6 +35,9 @@ const mockStorageService = {
   setItem: vi.fn().mockResolvedValue(undefined),
   removeItem: vi.fn().mockResolvedValue(undefined),
   migrateFromLocalStorage: vi.fn().mockResolvedValue(undefined),
+};
+const mockExportService = {
+  copyButtonText: { (): string { return 'Copy to Clipboard'; } },
 };
 
 // Mock inject
@@ -45,6 +49,7 @@ vi.mock('@angular/core', async (importOriginal) => {
       if (token && typeof token === 'function') {
         if (token.name === 'GeminiService') return mockGeminiService;
         if (token.name === 'StorageService') return mockStorageService;
+        if (token.name === 'ExportService') return mockExportService;
       }
       return null;
     }),
@@ -100,6 +105,28 @@ describe('MemeEditorComponent', () => {
   it('should select a tone', () => {
     component.selectTone(CaptionTone.SARCASTIC);
     expect(component.selectedTone()).toBe(CaptionTone.SARCASTIC);
+  });
+
+  it('renders tone buttons and sends the selected tone to caption generation', async () => {
+    const { fixture } = await render(MemeEditorComponent);
+    fixture.componentInstance.selectedImage.set({
+      url: 'data:image/png;base64,aW1hZ2U=',
+      data: 'aW1hZ2U=',
+      mimeType: 'image/png',
+    });
+
+    const toneButton = screen.getByRole('button', { name: /sarcastic/i });
+    expect(toneButton).toBeTruthy();
+    await fireEvent.click(toneButton);
+    await fireEvent.click(screen.getByRole('button', { name: /magic captions/i }));
+
+    expect(mockGeminiService.generateMemeCaptions).toHaveBeenCalledWith(
+      'aW1hZ2U=',
+      'image/png',
+      CaptionTone.SARCASTIC,
+      '',
+    );
+    expect(screen.getByRole('button', { name: /sarcastic/i }).getAttribute('aria-pressed')).toBe('true');
   });
 
   it('should toggle dark mode', () => {

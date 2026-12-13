@@ -41,7 +41,7 @@
 
   <div *ngIf="isEditing()" class="animate-fade-in-up grid grid-cols-1 gap-8 lg:grid-cols-12 xl:gap-12">
     <div class="space-y-6 lg:col-span-4">
-      <app-ai-captions [isLoading]="isLoading()" [isApiKeyConfigured]="isApiKeyConfigured()" [error]="error()" [captions]="captions()" [userContext]="userContext()" (userContextChange)="userContext.set($event)" (selectTone)="selectTone($event)" (generateCaptions)="generateCaptions()" (applyCaption)="applyCaption($event)" class="block animate-fade-in-up" style="animation-delay: 0.1s"></app-ai-captions>
+      <app-ai-captions [tones]="tones" [selectedTone]="selectedTone()" [isLoading]="isLoading()" [isApiKeyConfigured]="isApiKeyConfigured()" [error]="error()" [captions]="captions()" [userContext]="userContext()" (userContextChange)="userContext.set($event)" (selectTone)="selectTone($event)" (generateCaptions)="generateCaptions()" (applyCaption)="applyCaption($event)" class="block animate-fade-in-up" style="animation-delay: 0.1s"></app-ai-captions>
       <app-layer-controls [layers]="layers()" [selectedLayerIndex]="selectedLayerIndex()" (selectLayer)="selectLayer($event)" (addLayer)="addTextLayer()" (deleteLayer)="deleteLayer($event.index, $event.event)" (moveLayer)="moveLayer($event.index, $event.direction, $event.event)" (updateProperty)="handleLayerUpdate($event)" class="block animate-fade-in-up" style="animation-delay: 0.2s"></app-layer-controls>
       <app-filter-controls [currentFilter]="imageFilter()" (selectFilter)="applyFilter($event)" class="block animate-fade-in-up" style="animation-delay: 0.3s"></app-filter-controls>
     </div>
